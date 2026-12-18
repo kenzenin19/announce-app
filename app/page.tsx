@@ -1,6 +1,7 @@
 import { Shell } from '@/components/app-shell'
 import { BoardView } from '@/components/board-view'
 import type { BoardItem } from '@/components/board-types'
+import { NoticeBoard, type NoticeItem } from '@/components/notice-board'
 import { PostedBanner } from '@/components/posted-banner'
 import { PushToggle } from '@/components/push-toggle'
 import { getCurrentUser, canPost } from '@/lib/auth'
@@ -13,13 +14,15 @@ export default async function Home({
 }) {
   const { posted } = await searchParams
   const { supabase, user, role } = await getCurrentUser()
+  const nowIso = new Date().toISOString()
 
-  // Ask the database all three questions at the same time
+  // Ask the database all the questions at the same time
   const [
     { data: announcements, error },
     { data: myDoDates },
     { data: myDone },
     { data: mySeen },
+    { data: liveNotices },
   ] =
     await Promise.all([
       // Soonest due date first; announcements with no due date go last
@@ -45,6 +48,14 @@ export default async function Home({
         .from('seen_announcements')
         .select('announcement_id')
         .eq('user_id', user.id),
+      // Notices from the admin that are on and have not ended
+      // (if the notices SQL was not run yet this just returns nothing)
+      supabase
+        .from('admin_notices')
+        .select('id, title, body, style, updated_at')
+        .eq('active', true)
+        .or(`ends_at.is.null,ends_at.gt.${nowIso}`)
+        .order('created_at', { ascending: false }),
     ])
 
   const doMap = new Map<string, string>(
@@ -57,6 +68,14 @@ export default async function Home({
   const seenSet = new Set<string>(
     (mySeen ?? []).map((d) => d.announcement_id as string)
   )
+
+  const noticeItems: NoticeItem[] = (liveNotices ?? []).map((n) => ({
+    id: n.id as string,
+    title: (n.title as string) ?? '',
+    body: n.body as string,
+    style: n.style === 'popup' ? 'popup' : 'banner',
+    updated_at: n.updated_at as string,
+  }))
 
   const items: BoardItem[] = (announcements ?? []).map((a) => ({
     id: a.id as string,
@@ -107,6 +126,7 @@ export default async function Home({
         canPost={canPost(role)}
         notices={
           <>
+            <NoticeBoard notices={noticeItems} />
             {posted && <PostedBanner />}
             <PushToggle variant="banner" />
             {error && (
