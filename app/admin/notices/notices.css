@@ -1,0 +1,19 @@
+/* Admin notices page. */
+
+.nt-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+.nt-check input {
+  margin-top: 4px;
+  accent-color: var(--accent);
+}
+.nt-body {
+  white-space: pre-wrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
