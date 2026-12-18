@@ -1,7 +1,11 @@
 import Link from 'next/link'
 
-// Two tabs at the top of the admin pages.
-export function AdminTabs({ active }: { active: 'overview' | 'activity' }) {
+// Tabs at the top of the admin pages.
+export function AdminTabs({
+  active,
+}: {
+  active: 'overview' | 'notices' | 'activity'
+}) {
   return (
     <nav className="adm-tabs" aria-label="Admin sections">
       <Link
@@ -10,6 +14,13 @@ export function AdminTabs({ active }: { active: 'overview' | 'activity' }) {
         aria-current={active === 'overview' ? 'page' : undefined}
       >
         Overview
+      </Link>
+      <Link
+        href="/admin/notices"
+        className={active === 'notices' ? 'adm-tab adm-tab-on' : 'adm-tab'}
+        aria-current={active === 'notices' ? 'page' : undefined}
+      >
+        Notices
       </Link>
       <Link
         href="/admin/activity"

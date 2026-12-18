@@ -44,7 +44,7 @@ export function RoleSelect({
       >
         <option value="member">Member</option>
         <option value="mod">Mod</option>
-        <option value="admin">Admin</option>
+        {initialRole === 'admin' && <option value="admin">Admin</option>}
       </select>
       {err && (
         <p className="err" role="alert">

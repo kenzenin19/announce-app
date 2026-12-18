@@ -5,7 +5,8 @@ import { createClient } from '@/lib/supabase/server'
 
 type Result = { error?: string }
 
-const ROLES = ['member', 'mod', 'admin'] as const
+// Admin is not on the list on purpose: it can only be given in the SQL editor
+const ROLES = ['member', 'mod'] as const
 
 async function requireAdmin() {
   const supabase = await createClient()
@@ -26,7 +27,7 @@ async function requireAdmin() {
 // Change someone's role. The database also checks that the caller is an admin.
 export async function setRole(userId: string, role: string): Promise<Result> {
   if (!(ROLES as readonly string[]).includes(role)) {
-    return { error: 'That role is not valid.' }
+    return { error: 'You can only make someone a member or a mod.' }
   }
 
   const { supabase, user, isAdmin } = await requireAdmin()
