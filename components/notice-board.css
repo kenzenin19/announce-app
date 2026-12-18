@@ -1,0 +1,73 @@
+/* Admin notices on the board: a banner, or a pop-up. */
+
+.nb-banner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-card);
+  background: var(--accent-tint);
+}
+.nb-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.nb-title {
+  font-weight: 600;
+}
+.nb-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.nb-x {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: -6px -8px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.nb-x:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--text);
+}
+.nb-x:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.nb-dialog {
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--text);
+  overflow: auto;
+}
+.nb-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+.nb-dialog-in {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px;
+}
+.nb-dialog .nb-title {
+  font-size: 18px;
+  line-height: 24px;
+}
