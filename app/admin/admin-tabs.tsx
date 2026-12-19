@@ -4,7 +4,7 @@ import Link from 'next/link'
 export function AdminTabs({
   active,
 }: {
-  active: 'overview' | 'notices' | 'activity'
+  active: 'overview' | 'notices' | 'subjects' | 'activity'
 }) {
   return (
     <nav className="adm-tabs" aria-label="Admin sections">
@@ -21,6 +21,13 @@ export function AdminTabs({
         aria-current={active === 'notices' ? 'page' : undefined}
       >
         Notices
+      </Link>
+      <Link
+        href="/admin/subjects"
+        className={active === 'subjects' ? 'adm-tab adm-tab-on' : 'adm-tab'}
+        aria-current={active === 'subjects' ? 'page' : undefined}
+      >
+        Subjects
       </Link>
       <Link
         href="/admin/activity"
