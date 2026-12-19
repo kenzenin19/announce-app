@@ -16,7 +16,7 @@ export default async function EditAnnouncementPage({
 
   const { data: a } = await supabase
     .from('announcements')
-    .select('id, title, body, due_at, subject, kind, created_by')
+    .select('id, title, body, due_at, subject, kind, platform, created_by')
     .eq('id', id)
     .maybeSingle()
 
@@ -27,7 +27,7 @@ export default async function EditAnnouncementPage({
     role === 'admin' || (role === 'mod' && a.created_by === user.id)
   if (!canEdit) redirect(`/announcements/${id}`)
 
-  const { subjects, kinds } = await loadOptions(supabase)
+  const { subjects, kinds, platforms } = await loadOptions(supabase)
 
   return (
     <Shell>
@@ -41,13 +41,15 @@ export default async function EditAnnouncementPage({
         </h1>
         <p className="sub">
           Changing the title, subject, type or due date tells everyone and shows
-          it as new again.
+          it as new again. Changing only the platform or the details does not
+          notify anyone.
         </p>
       </div>
       <div className="panel panel-pad">
         <AnnouncementForm
           subjects={subjects}
           kinds={kinds}
+          platforms={platforms}
           initial={{
             id: a.id as string,
             title: a.title as string,
@@ -55,6 +57,7 @@ export default async function EditAnnouncementPage({
             due_at: a.due_at as string | null,
             subject: a.subject as string | null,
             kind: a.kind as string | null,
+            platform: (a.platform as string | null) ?? null,
           }}
         />
       </div>
