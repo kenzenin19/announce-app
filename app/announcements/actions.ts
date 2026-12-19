@@ -3,12 +3,12 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { KINDS, SUBJECTS } from '@/lib/options'
+import { loadOptions } from '@/lib/options-server'
 
 type ActionState = { error?: string } | undefined
 
 // Reads and checks the form. Returns the clean values or an error message.
-function readForm(formData: FormData) {
+function readForm(formData: FormData, subjects: string[], kinds: string[]) {
   const title = String(formData.get('title') ?? '').trim()
   const body = String(formData.get('body') ?? '').trim()
   const dueRaw = String(formData.get('due_at') ?? '').trim()
@@ -17,9 +17,9 @@ function readForm(formData: FormData) {
 
   if (!title) return { error: 'Title is required.' } as const
   if (title.length > 200) return { error: 'Title is too long (max 200).' } as const
-  if (!(SUBJECTS as readonly string[]).includes(subject))
+  if (!subjects.includes(subject))
     return { error: 'Pick a subject from the list.' } as const
-  if (!(KINDS as readonly string[]).includes(kind))
+  if (!kinds.includes(kind))
     return { error: 'Pick a type from the list.' } as const
 
   let due_at: string | null = null
@@ -43,7 +43,8 @@ export async function createAnnouncement(
   } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const parsed = readForm(formData)
+  const { subjects, kinds } = await loadOptions(supabase)
+  const parsed = readForm(formData, subjects, kinds)
   if ('error' in parsed) return { error: parsed.error }
   const { title, body, due_at, subject, kind } = parsed
 
@@ -78,7 +79,8 @@ export async function updateAnnouncement(
   } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const parsed = readForm(formData)
+  const { subjects, kinds } = await loadOptions(supabase)
+  const parsed = readForm(formData, subjects, kinds)
   if ('error' in parsed) return { error: parsed.error }
   const { title, body, due_at, subject, kind } = parsed
 
