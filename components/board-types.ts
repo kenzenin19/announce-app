@@ -7,6 +7,7 @@ export type BoardItem = {
   updated_at: string | null
   subject: string | null
   kind: string | null
+  platform: string | null
   author: string | null
   doAt: string | null
   done: boolean

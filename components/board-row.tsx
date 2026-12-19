@@ -92,6 +92,9 @@ export function BoardRow({ a }: { a: BoardItem }) {
         <div className="expand-clip">
           <div className="expand-body">
             <p className="expand-text">{a.body || 'No details.'}</p>
+            {a.platform && a.platform !== 'None' && (
+              <p className="expand-meta">Platform: {a.platform}</p>
+            )}
             <p className="expand-meta">
               {a.author ? `Posted by ${a.author}` : 'Posted'} ·{' '}
               {formatDateTime(a.created_at)}
