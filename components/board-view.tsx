@@ -6,7 +6,6 @@ import { CalendarDays, List, Plus } from 'lucide-react'
 import { BoardRow } from '@/components/board-row'
 import { DueCalendar } from '@/components/due-calendar'
 import type { BoardItem } from '@/components/board-types'
-import { KINDS, SUBJECTS } from '@/lib/options'
 
 type View = 'list' | 'calendar'
 type Sort = 'due' | 'subject' | 'kind'
@@ -18,10 +17,9 @@ const KIND_KEY = 'board-kind'
 const ALL = 'All'
 
 // Groups keep the soonest-due-first order inside each group.
-function group(items: BoardItem[], sort: Sort) {
+function group(items: BoardItem[], sort: Sort, order: string[]) {
   if (sort === 'due') return [{ label: null as string | null, items }]
 
-  const order = sort === 'subject' ? SUBJECTS : KINDS
   const pick = (i: BoardItem) => (sort === 'subject' ? i.subject : i.kind) ?? 'None'
   const names = [...order.filter((n) => n !== 'None'), 'None']
 
@@ -39,11 +37,15 @@ export function BoardView({
   finding,
   canPost,
   notices,
+  subjects,
+  kinds,
 }: {
   items: BoardItem[]
   finding: string
   canPost: boolean
   notices?: React.ReactNode
+  subjects: string[]
+  kinds: string[]
 }) {
   const [view, setView] = useState<View>('list')
   const [sort, setSort] = useState<Sort>('due')
@@ -59,12 +61,12 @@ export function BoardView({
       if (s === 'due' || s === 'subject' || s === 'kind') setSort(s)
       const sp = localStorage.getItem(SUBJECT_KEY)
       const kp = localStorage.getItem(KIND_KEY)
-      if (sp && (sp === ALL || (SUBJECTS as readonly string[]).includes(sp))) setSubjectPick(sp)
-      if (kp && (kp === ALL || (KINDS as readonly string[]).includes(kp))) setKindPick(kp)
+      if (sp && (sp === ALL || subjects.includes(sp))) setSubjectPick(sp)
+      if (kp && (kp === ALL || kinds.includes(kp))) setKindPick(kp)
     } catch {
       // storage blocked: defaults are fine
     }
-  }, [])
+  }, [subjects, kinds])
 
   function pickView(v: View) {
     setView(v)
@@ -109,10 +111,14 @@ export function BoardView({
   const open = shown.filter((i) => !i.done)
   const done = shown.filter((i) => i.done)
   // With one subject/type picked there is nothing to group
-  const groups = group(open, pick === ALL ? sort : 'due')
+  const groups = group(
+    open,
+    pick === ALL ? sort : 'due',
+    sort === 'subject' ? subjects : kinds
+  )
 
   const choices =
-    sort === 'subject' ? SUBJECTS : sort === 'kind' ? KINDS : null
+    sort === 'subject' ? subjects : sort === 'kind' ? kinds : null
   const noneLabel = sort === 'subject' ? 'No subject' : 'No type'
   const countOf = (name: string) =>
     items.filter((i) => !i.done && field(i) === name).length
