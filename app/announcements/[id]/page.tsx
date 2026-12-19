@@ -25,7 +25,7 @@ export default async function AnnouncementPage({
     supabase
       .from('announcements')
       .select(
-        'id, title, body, due_at, created_at, updated_at, created_by, subject, kind, profiles!announcements_created_by_fkey(name)'
+        'id, title, body, due_at, created_at, updated_at, created_by, subject, kind, platform, profiles!announcements_created_by_fkey(name)'
       )
       .eq('id', id)
       .maybeSingle(),
@@ -94,6 +94,12 @@ export default async function AnnouncementPage({
               <DueBadge dueAt={a.due_at} />
             </span>
           </dd>
+          {a.platform && a.platform !== 'None' && (
+            <>
+              <dt>Platform</dt>
+              <dd>{a.platform as string}</dd>
+            </>
+          )}
           <dt>Posted by</dt>
           <dd>{author ?? '—'}</dd>
           <dt>Posted</dt>
