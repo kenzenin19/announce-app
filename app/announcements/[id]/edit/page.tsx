@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import { Shell } from '@/components/app-shell'
 import { getCurrentUser } from '@/lib/auth'
+import { loadOptions } from '@/lib/options-server'
 import { AnnouncementForm } from '../../new/form'
 
 export default async function EditAnnouncementPage({
@@ -26,6 +27,8 @@ export default async function EditAnnouncementPage({
     role === 'admin' || (role === 'mod' && a.created_by === user.id)
   if (!canEdit) redirect(`/announcements/${id}`)
 
+  const { subjects, kinds } = await loadOptions(supabase)
+
   return (
     <Shell>
       <div>
@@ -43,6 +46,8 @@ export default async function EditAnnouncementPage({
       </div>
       <div className="panel panel-pad">
         <AnnouncementForm
+          subjects={subjects}
+          kinds={kinds}
           initial={{
             id: a.id as string,
             title: a.title as string,
