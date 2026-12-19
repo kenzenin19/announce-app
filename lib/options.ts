@@ -24,3 +24,15 @@ export const KINDS = [
   'Activity',
   'Todo',
 ] as const
+
+export const PLATFORMS = [
+  'None',
+  'LEonS',
+  'GDrive',
+  'GForm',
+  'GClassroom',
+  'Messenger',
+  'Written',
+  'Printed',
+  'Wayground',
+] as const

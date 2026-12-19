@@ -1,17 +1,18 @@
 import type { createClient } from '@/lib/supabase/server'
-import { KINDS, SUBJECTS } from './options'
+import { KINDS, PLATFORMS, SUBJECTS } from './options'
 
 type Db = Awaited<ReturnType<typeof createClient>>
 
-// The subjects and types the admin manages, in the admin's order. "None" is always first.
-// If the lists can't be read (for example the SQL was not run yet), the built-in lists are
-// used so the app keeps working.
+// The subjects, types and platforms the admin manages, in the admin's order.
+// "None" is always first. If a list can't be read (for example the SQL was not run yet),
+// the built-in list is used so the app keeps working.
 export async function loadOptions(
   supabase: Db
-): Promise<{ subjects: string[]; kinds: string[] }> {
-  const [s, k] = await Promise.all([
+): Promise<{ subjects: string[]; kinds: string[]; platforms: string[] }> {
+  const [s, k, p] = await Promise.all([
     supabase.from('subjects').select('name').order('sort_order', { ascending: true }),
     supabase.from('kinds').select('name').order('sort_order', { ascending: true }),
+    supabase.from('platforms').select('name').order('sort_order', { ascending: true }),
   ])
 
   const subjects =
@@ -20,6 +21,10 @@ export async function loadOptions(
       : [...SUBJECTS]
   const kinds =
     !k.error && k.data ? ['None', ...k.data.map((r) => r.name as string)] : [...KINDS]
+  const platforms =
+    !p.error && p.data
+      ? ['None', ...p.data.map((r) => r.name as string)]
+      : [...PLATFORMS]
 
-  return { subjects, kinds }
+  return { subjects, kinds, platforms }
 }
