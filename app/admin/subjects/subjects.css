@@ -1,0 +1,28 @@
+/* Admin > Subjects: add box and the inline rename row. */
+
+.sj-add {
+  display: flex;
+  gap: 8px;
+  padding: 0 20px 12px;
+}
+.sj-add .input {
+  flex: 1;
+  min-width: 0;
+}
+.sj-edit {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sj-edit .input {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+@media (max-width: 639px) {
+  .sj-add {
+    padding: 0 16px 12px;
+  }
+}
