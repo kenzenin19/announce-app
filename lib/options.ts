@@ -1,5 +1,6 @@
-// The choices on the New announcement form. Keep these in sync with the
-// check constraints in supabase/day7-subjects-reminders.sql.
+// The built-in subjects and types. These are only the starting point and the fallback:
+// the admin manages the real lists in Admin > Subjects (stored in the database, see
+// supabase day12-subjects-types.sql), and the app reads them with loadOptions().
 export const SUBJECTS = [
   'None',
   'ODE',
@@ -23,6 +24,3 @@ export const KINDS = [
   'Activity',
   'Todo',
 ] as const
-
-export type Subject = (typeof SUBJECTS)[number]
-export type Kind = (typeof KINDS)[number]
