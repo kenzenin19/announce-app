@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { useActionState, useEffect, useRef } from 'react'
 import { createAnnouncement, updateAnnouncement } from '../actions'
-import { KINDS, SUBJECTS } from '@/lib/options'
 
 export type AnnouncementInitial = {
   id: string
@@ -26,7 +25,15 @@ function toLocalInput(iso: string) {
 }
 
 // One form for both posting and editing. Pass `initial` to edit.
-export function AnnouncementForm({ initial }: { initial?: AnnouncementInitial }) {
+export function AnnouncementForm({
+  initial,
+  subjects,
+  kinds,
+}: {
+  initial?: AnnouncementInitial
+  subjects: string[]
+  kinds: string[]
+}) {
   const editing = Boolean(initial)
   const [state, formAction, pending] = useActionState(
     initial ? updateAnnouncement.bind(null, initial.id) : createAnnouncement,
@@ -73,7 +80,7 @@ export function AnnouncementForm({ initial }: { initial?: AnnouncementInitial })
             className="input select"
             defaultValue={initial?.subject ?? 'None'}
           >
-            {SUBJECTS.map((s) => (
+            {subjects.map((s) => (
               <option key={s} value={s}>
                 {s}
               </option>
@@ -88,7 +95,7 @@ export function AnnouncementForm({ initial }: { initial?: AnnouncementInitial })
             className="input select"
             defaultValue={initial?.kind ?? 'None'}
           >
-            {KINDS.map((k) => (
+            {kinds.map((k) => (
               <option key={k} value={k}>
                 {k}
               </option>
@@ -150,6 +157,12 @@ export function AnnouncementForm({ initial }: { initial?: AnnouncementInitial })
 }
 
 // Kept so the New page keeps working unchanged
-export function NewAnnouncementForm() {
-  return <AnnouncementForm />
+export function NewAnnouncementForm({
+  subjects,
+  kinds,
+}: {
+  subjects: string[]
+  kinds: string[]
+}) {
+  return <AnnouncementForm subjects={subjects} kinds={kinds} />
 }

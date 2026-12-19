@@ -3,13 +3,16 @@ import { redirect } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import { Shell } from '@/components/app-shell'
 import { getCurrentUser, canPost } from '@/lib/auth'
+import { loadOptions } from '@/lib/options-server'
 import { NewAnnouncementForm } from './form'
 
 export default async function NewAnnouncementPage() {
-  const { role } = await getCurrentUser()
+  const { supabase, role } = await getCurrentUser()
 
   // Members cannot post
   if (!canPost(role)) redirect('/')
+
+  const { subjects, kinds } = await loadOptions(supabase)
 
   return (
     <Shell>
@@ -24,7 +27,7 @@ export default async function NewAnnouncementPage() {
         <p className="sub">Everyone gets a notification when you post.</p>
       </div>
       <div className="panel panel-pad">
-        <NewAnnouncementForm />
+        <NewAnnouncementForm subjects={subjects} kinds={kinds} />
       </div>
     </Shell>
   )
