@@ -5,6 +5,7 @@ import { NoticeBoard, type NoticeItem } from '@/components/notice-board'
 import { PostedBanner } from '@/components/posted-banner'
 import { PushToggle } from '@/components/push-toggle'
 import { getCurrentUser, canPost } from '@/lib/auth'
+import { loadOptions } from '@/lib/options-server'
 import { authorName, dueStatus } from '@/lib/format'
 
 export default async function Home({
@@ -23,6 +24,7 @@ export default async function Home({
     { data: myDone },
     { data: mySeen },
     { data: liveNotices },
+    options,
   ] =
     await Promise.all([
       // Soonest due date first; announcements with no due date go last
@@ -56,6 +58,8 @@ export default async function Home({
         .eq('active', true)
         .or(`ends_at.is.null,ends_at.gt.${nowIso}`)
         .order('created_at', { ascending: false }),
+      // The subjects and types the admin manages
+      loadOptions(supabase),
     ])
 
   const doMap = new Map<string, string>(
@@ -124,6 +128,8 @@ export default async function Home({
         items={items}
         finding={finding}
         canPost={canPost(role)}
+        subjects={options.subjects}
+        kinds={options.kinds}
         notices={
           <>
             <NoticeBoard notices={noticeItems} />
