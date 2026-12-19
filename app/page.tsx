@@ -31,7 +31,7 @@ export default async function Home({
       supabase
         .from('announcements')
         .select(
-          'id, title, body, due_at, created_at, updated_at, created_by, subject, kind, profiles!announcements_created_by_fkey(name)'
+          'id, title, body, due_at, created_at, updated_at, created_by, subject, kind, platform, profiles!announcements_created_by_fkey(name)'
         )
         .order('due_at', { ascending: true, nullsFirst: false })
         .order('created_at', { ascending: false }),
@@ -90,6 +90,7 @@ export default async function Home({
     updated_at: (a.updated_at as string | null) ?? null,
     subject: a.subject as string | null,
     kind: a.kind as string | null,
+    platform: (a.platform as string | null) ?? null,
     author: authorName(a.profiles),
     doAt: doMap.get(a.id as string) ?? null,
     done: doneSet.has(a.id as string),
