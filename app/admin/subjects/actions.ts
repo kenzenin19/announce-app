@@ -3,11 +3,11 @@
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 
-type Which = 'subject' | 'kind'
+type Which = 'subject' | 'kind' | 'platform'
 type Result = { error?: string; count?: number }
 
 function okWhich(w: string): w is Which {
-  return w === 'subject' || w === 'kind'
+  return w === 'subject' || w === 'kind' || w === 'platform'
 }
 
 // Every action calls an admin-only database function, which does the real checking

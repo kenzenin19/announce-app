@@ -10,20 +10,24 @@ export default async function SubjectsPage() {
   const { supabase, role } = await getCurrentUser()
   if (role !== 'admin') redirect('/')
 
-  const [s, k, used] = await Promise.all([
+  const [s, k, p, used] = await Promise.all([
     supabase.from('subjects').select('name').order('sort_order', { ascending: true }),
     supabase.from('kinds').select('name').order('sort_order', { ascending: true }),
-    supabase.from('announcements').select('subject, kind'),
+    supabase.from('platforms').select('name').order('sort_order', { ascending: true }),
+    supabase.from('announcements').select('subject, kind, platform'),
   ])
 
   // How many announcements use each name
   const subjectCount = new Map<string, number>()
   const kindCount = new Map<string, number>()
+  const platformCount = new Map<string, number>()
   for (const r of used.data ?? []) {
     const a = r.subject as string
     const b = r.kind as string
     subjectCount.set(a, (subjectCount.get(a) ?? 0) + 1)
     kindCount.set(b, (kindCount.get(b) ?? 0) + 1)
+    const c = r.platform as string
+    platformCount.set(c, (platformCount.get(c) ?? 0) + 1)
   }
 
   const subjects = (s.data ?? []).map((r) => ({
@@ -35,7 +39,12 @@ export default async function SubjectsPage() {
     count: kindCount.get(r.name as string) ?? 0,
   }))
 
-  const missing = s.error || k.error
+  const platforms = (p.data ?? []).map((r) => ({
+    name: r.name as string,
+    count: platformCount.get(r.name as string) ?? 0,
+  }))
+
+  const missing = s.error || k.error || p.error
 
   return (
     <Shell>
@@ -48,18 +57,24 @@ export default async function SubjectsPage() {
 
       {missing ? (
         <p className="notice notice-err" role="alert">
-          Couldn&apos;t load the lists: {(s.error ?? k.error)?.message}. Did you run the
-          subjects SQL (file 16)?
+          Couldn&apos;t load the lists: {(s.error ?? k.error ?? p.error)?.message}. Did you run the
+          subjects SQL (file 16) and the platform SQL (file 17)?
         </p>
       ) : (
         <>
           <p className="hint">
             Changes show up right away in the New and Edit forms and on the board. Renaming
-            or deleting never sends notifications. A deleted subject or type becomes
-            &ldquo;None&rdquo; on the announcements that used it.
+            or deleting never sends notifications. A deleted subject, type or platform
+            becomes &ldquo;None&rdquo; on the announcements that used it.
           </p>
           <OptionsManager which="subject" title="Subjects" noun="subject" items={subjects} />
           <OptionsManager which="kind" title="Types" noun="type" items={kinds} />
+          <OptionsManager
+            which="platform"
+            title="Platforms"
+            noun="platform"
+            items={platforms}
+          />
         </>
       )}
     </Shell>

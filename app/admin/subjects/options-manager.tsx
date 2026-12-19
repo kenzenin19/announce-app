@@ -13,7 +13,7 @@ export function OptionsManager({
   noun,
   items,
 }: {
-  which: 'subject' | 'kind'
+  which: 'subject' | 'kind' | 'platform'
   title: string
   noun: string
   items: Item[]
