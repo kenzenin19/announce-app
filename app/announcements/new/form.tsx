@@ -11,6 +11,7 @@ export type AnnouncementInitial = {
   due_at: string | null
   subject: string | null
   kind: string | null
+  platform: string | null
 }
 
 // "2026-11-05T15:00" in the browser's own timezone, which is what the
@@ -29,10 +30,12 @@ export function AnnouncementForm({
   initial,
   subjects,
   kinds,
+  platforms,
 }: {
   initial?: AnnouncementInitial
   subjects: string[]
   kinds: string[]
+  platforms: string[]
 }) {
   const editing = Boolean(initial)
   const [state, formAction, pending] = useActionState(
@@ -105,6 +108,26 @@ export function AnnouncementForm({
       </div>
 
       <div className="field">
+        <label htmlFor="platform">Platform</label>
+        <select
+          id="platform"
+          name="platform"
+          className="input select"
+          defaultValue={initial?.platform ?? 'None'}
+          aria-describedby="platform-hint"
+        >
+          {platforms.map((p) => (
+            <option key={p} value={p}>
+              {p === 'None' ? 'None (leave blank)' : p}
+            </option>
+          ))}
+        </select>
+        <p id="platform-hint" className="hint">
+          Where the announcement was made.
+        </p>
+      </div>
+
+      <div className="field">
         <label htmlFor="body">Details</label>
         <textarea
           id="body"
@@ -160,9 +183,11 @@ export function AnnouncementForm({
 export function NewAnnouncementForm({
   subjects,
   kinds,
+  platforms,
 }: {
   subjects: string[]
   kinds: string[]
+  platforms: string[]
 }) {
-  return <AnnouncementForm subjects={subjects} kinds={kinds} />
+  return <AnnouncementForm subjects={subjects} kinds={kinds} platforms={platforms} />
 }

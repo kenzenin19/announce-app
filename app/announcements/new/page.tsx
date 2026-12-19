@@ -12,7 +12,7 @@ export default async function NewAnnouncementPage() {
   // Members cannot post
   if (!canPost(role)) redirect('/')
 
-  const { subjects, kinds } = await loadOptions(supabase)
+  const { subjects, kinds, platforms } = await loadOptions(supabase)
 
   return (
     <Shell>
@@ -27,7 +27,7 @@ export default async function NewAnnouncementPage() {
         <p className="sub">Everyone gets a notification when you post.</p>
       </div>
       <div className="panel panel-pad">
-        <NewAnnouncementForm subjects={subjects} kinds={kinds} />
+        <NewAnnouncementForm subjects={subjects} kinds={kinds} platforms={platforms} />
       </div>
     </Shell>
   )
