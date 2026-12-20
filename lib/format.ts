@@ -25,6 +25,21 @@ export function formatShort(iso: string) {
   })
 }
 
+// "Done · today 9:30 PM" / "Done · yesterday 9:30 PM" / "Done · Dec 20, 9:30 PM"
+export function formatDoneTag(iso: string) {
+  const d = new Date(iso)
+  const key = (x: Date) => x.toLocaleDateString('en-CA', { timeZone: TZ })
+  const time = d
+    .toLocaleTimeString('en-PH', { timeZone: TZ, hour: 'numeric', minute: '2-digit' })
+    .replace(/\s?([ap])m$/i, (_, c: string) => ` ${c.toUpperCase()}M`)
+  const now = new Date()
+  const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000)
+  if (key(d) === key(now)) return `Done · today ${time}`
+  if (key(d) === key(yesterday)) return `Done · yesterday ${time}`
+  const date = d.toLocaleDateString('en-PH', { timeZone: TZ, month: 'short', day: 'numeric' })
+  return `Done · ${date}, ${time}`
+}
+
 export type DueStatus = 'none' | 'overdue' | 'soon' | 'ok'
 
 export function dueStatus(iso: string | null): DueStatus {
