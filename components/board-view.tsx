@@ -109,7 +109,10 @@ export function BoardView({
   const shown = pick === ALL ? items : items.filter((i) => field(i) === pick)
 
   const open = shown.filter((i) => !i.done)
-  const done = shown.filter((i) => i.done)
+  // Done list: the one you marked done last is on top
+  const done = shown
+    .filter((i) => i.done)
+    .sort((x, y) => (y.doneAt ?? '').localeCompare(x.doneAt ?? ''))
   // With one subject/type picked there is nothing to group
   const groups = group(
     open,

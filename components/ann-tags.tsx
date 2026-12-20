@@ -6,10 +6,12 @@ export function AnnTags({
   subject,
   kind,
   platform,
+  doneLabel,
 }: {
   subject?: string | null
   kind?: string | null
   platform?: string | null
+  doneLabel?: string | null
 }) {
   const tags = [
     { text: subject, className: 'tag' },
@@ -17,7 +19,7 @@ export function AnnTags({
     { text: platform, className: 'tag tag-platform' },
   ].filter((t): t is { text: string; className: string } => !!t.text && t.text !== 'None')
 
-  if (tags.length === 0) return null
+  if (tags.length === 0 && !doneLabel) return null
   return (
     <span className="tags">
       {tags.map((t, i) => (
@@ -25,6 +27,7 @@ export function AnnTags({
           {t.text}
         </span>
       ))}
+      {doneLabel && <span className="tag tag-done">{doneLabel}</span>}
     </span>
   )
 }

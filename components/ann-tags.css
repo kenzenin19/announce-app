@@ -4,3 +4,9 @@
   box-shadow: inset 0 0 0 1px var(--border);
   color: var(--muted);
 }
+
+/* When you marked it done */
+.tag-done {
+  background: var(--positive-bg);
+  color: var(--positive-ink);
+}

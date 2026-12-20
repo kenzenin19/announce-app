@@ -6,7 +6,7 @@ import { Maximize2, Minimize2, Pencil } from 'lucide-react'
 import { AnnTags } from '@/components/ann-tags'
 import { DoneToggle } from '@/components/done-toggle'
 import { DueBadge } from '@/components/due-badge'
-import { dueStatus, formatDateTime, formatShort } from '@/lib/format'
+import { dueStatus, formatDateTime, formatDoneTag, formatShort } from '@/lib/format'
 import type { BoardItem } from '@/components/board-types'
 
 // One announcement row (used by the list and by the calendar's day list).
@@ -37,7 +37,12 @@ export function BoardRow({ a }: { a: BoardItem }) {
           )}
           <div style={{ minWidth: 0 }} className={hasPill ? 'has-pill' : undefined}>
             {isNew && <span className="sr-only">New. </span>}
-            <AnnTags subject={a.subject} kind={a.kind} platform={a.platform} />
+            <AnnTags
+              subject={a.subject}
+              kind={a.kind}
+              platform={a.platform}
+              doneLabel={done && a.doneAt ? formatDoneTag(a.doneAt) : null}
+            />
             {/* Phones: the due date sits under the subject and type */}
             {!done && (
               <p className="row-due phone-only">

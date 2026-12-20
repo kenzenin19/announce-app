@@ -11,6 +11,7 @@ export type BoardItem = {
   author: string | null
   doAt: string | null
   done: boolean
+  doneAt: string | null
   isNew: boolean
   canEdit: boolean
 }
