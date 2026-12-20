@@ -8,12 +8,18 @@ import { loadOptions } from '@/lib/options-server'
 type ActionState = { error?: string } | undefined
 
 // Reads and checks the form. Returns the clean values or an error message.
-function readForm(formData: FormData, subjects: string[], kinds: string[]) {
+function readForm(
+  formData: FormData,
+  subjects: string[],
+  kinds: string[],
+  platforms: string[]
+) {
   const title = String(formData.get('title') ?? '').trim()
   const body = String(formData.get('body') ?? '').trim()
   const dueRaw = String(formData.get('due_at') ?? '').trim()
   const subject = String(formData.get('subject') ?? 'None')
   const kind = String(formData.get('kind') ?? 'None')
+  const platform = String(formData.get('platform') ?? 'None')
 
   if (!title) return { error: 'Title is required.' } as const
   if (title.length > 200) return { error: 'Title is too long (max 200).' } as const
@@ -21,6 +27,8 @@ function readForm(formData: FormData, subjects: string[], kinds: string[]) {
     return { error: 'Pick a subject from the list.' } as const
   if (!kinds.includes(kind))
     return { error: 'Pick a type from the list.' } as const
+  if (!platforms.includes(platform))
+    return { error: 'Pick a platform from the list.' } as const
 
   let due_at: string | null = null
   if (dueRaw) {
@@ -29,7 +37,7 @@ function readForm(formData: FormData, subjects: string[], kinds: string[]) {
     due_at = d.toISOString()
   }
 
-  return { title, body, due_at, subject, kind } as const
+  return { title, body, due_at, subject, kind, platform } as const
 }
 
 export async function createAnnouncement(
@@ -43,15 +51,15 @@ export async function createAnnouncement(
   } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const { subjects, kinds } = await loadOptions(supabase)
-  const parsed = readForm(formData, subjects, kinds)
+  const { subjects, kinds, platforms } = await loadOptions(supabase)
+  const parsed = readForm(formData, subjects, kinds, platforms)
   if ('error' in parsed) return { error: parsed.error }
-  const { title, body, due_at, subject, kind } = parsed
+  const { title, body, due_at, subject, kind, platform } = parsed
 
   // RLS also blocks members from inserting, so this is safe even if the UI is bypassed
   const { error } = await supabase
     .from('announcements')
-    .insert({ title, body, due_at, subject, kind, created_by: user.id })
+    .insert({ title, body, due_at, subject, kind, platform, created_by: user.id })
 
   if (error) {
     return {
@@ -79,14 +87,14 @@ export async function updateAnnouncement(
   } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const { subjects, kinds } = await loadOptions(supabase)
-  const parsed = readForm(formData, subjects, kinds)
+  const { subjects, kinds, platforms } = await loadOptions(supabase)
+  const parsed = readForm(formData, subjects, kinds, platforms)
   if ('error' in parsed) return { error: parsed.error }
-  const { title, body, due_at, subject, kind } = parsed
+  const { title, body, due_at, subject, kind, platform } = parsed
 
   const { data, error } = await supabase
     .from('announcements')
-    .update({ title, body, due_at, subject, kind })
+    .update({ title, body, due_at, subject, kind, platform })
     .eq('id', id)
     .select('id')
 
