@@ -63,7 +63,7 @@ export default async function AnnouncementPage({
         </Link>
         <div className="titlerow" style={{ marginTop: 8 }}>
           <div style={{ minWidth: 0 }}>
-            <AnnTags subject={a.subject} kind={a.kind} />
+            <AnnTags subject={a.subject} kind={a.kind} platform={a.platform} />
             <h1 className="title">{a.title}</h1>
           </div>
           <div className="titlerow-actions">
@@ -94,12 +94,6 @@ export default async function AnnouncementPage({
               <DueBadge dueAt={a.due_at} />
             </span>
           </dd>
-          {a.platform && a.platform !== 'None' && (
-            <>
-              <dt>Platform</dt>
-              <dd>{a.platform as string}</dd>
-            </>
-          )}
           <dt>Posted by</dt>
           <dd>{author ?? '—'}</dd>
           <dt>Posted</dt>
