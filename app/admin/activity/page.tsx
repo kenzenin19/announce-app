@@ -16,7 +16,7 @@ const ACTIONS: Record<string, string> = {
   signed_up: 'Signed up',
   login: 'Logged in',
   settings: 'Changed settings',
-  options: 'Changed subjects/types',
+  options: 'Changed courses/types',
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
