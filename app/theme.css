@@ -1075,7 +1075,10 @@ h1.title {
   animation: authload-in 220ms ease both;
 }
 .authload-mark {
-  animation: authload-pulse 1600ms ease-in-out infinite;
+  padding: 22px;
+  border-radius: 36px;
+  background: #fff;
+  box-shadow: 0 0 0 1px #cfe3e0;
 }
 .authload-text {
   font-size: 16px;
