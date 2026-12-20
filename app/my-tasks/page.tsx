@@ -5,6 +5,7 @@ import { DoneToggle } from '@/components/done-toggle'
 import { DueBadge } from '@/components/due-badge'
 import { getCurrentUser } from '@/lib/auth'
 import { dueStatus, firstRow } from '@/lib/format'
+import { getSubjectPrefs, isShown } from '@/lib/subjects'
 
 // My do dates: the tasks I planned to do, in the order I plan to do them.
 const TZ = 'Asia/Manila'
@@ -44,6 +45,7 @@ function timeOf(iso: string) {
 
 export default async function MyDoDatesPage() {
   const { supabase, user } = await getCurrentUser()
+  const { hidden } = await getSubjectPrefs()
 
   // All three lookups at the same time
   const [{ data: rows, error }, { data: allAnn }, { data: myDone }] =
@@ -54,14 +56,14 @@ export default async function MyDoDatesPage() {
         .eq('user_id', user.id)
         .order('do_at', { ascending: true }),
       // Only to count open announcements that have no do date yet
-      supabase.from('announcements').select('id, due_at'),
+      supabase.from('announcements').select('id, due_at, subject'),
       supabase.from('completions').select('announcement_id').eq('user_id', user.id),
     ])
 
   const items: Item[] = []
   for (const r of rows ?? []) {
     const a = firstRow<Ann>(r.announcements)
-    if (a) items.push({ ...a, do_at: r.do_at as string })
+    if (a && isShown(hidden, a.subject)) items.push({ ...a, do_at: r.do_at as string })
   }
 
   const doneSet = new Set<string>(
@@ -89,6 +91,7 @@ export default async function MyDoDatesPage() {
 
   // Open announcements with no do date yet (not already overdue)
   const unplannedCount = (allAnn ?? []).filter((a) => {
+    if (!isShown(hidden, a.subject as string | null)) return false
     if (plannedIds.has(a.id as string) || doneSet.has(a.id as string)) return false
     const s = dueStatus(a.due_at as string | null)
     return s !== 'overdue'
