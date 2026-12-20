@@ -37,16 +37,16 @@ export default async function SettingsPage() {
         <h1 className="title" style={{ marginTop: 8 }}>
           Settings
         </h1>
-        <p className="sub">Choose your subjects and how you want to be notified.</p>
+        <p className="sub">Choose your courses and how you want to be notified.</p>
       </div>
 
       {allSubjects.length > 0 && (
         <section className="panel panel-pad" id="subjects" aria-labelledby="subj-h">
           <h2 className="panel-h" id="subj-h">
-            My subjects
+            My courses
           </h2>
           <p className="hint" style={{ margin: '4px 0 0' }}>
-            Only the subjects you pick show on the list and calendar, and only they
+            Only the courses you pick show on the list and calendar, and only they
             send you notifications. General announcements always show.
           </p>
           <SubjectPicker
