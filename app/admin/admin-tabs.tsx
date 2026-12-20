@@ -27,7 +27,7 @@ export function AdminTabs({
         className={active === 'subjects' ? 'adm-tab adm-tab-on' : 'adm-tab'}
         aria-current={active === 'subjects' ? 'page' : undefined}
       >
-        Subjects
+        Courses
       </Link>
       <Link
         href="/admin/activity"
