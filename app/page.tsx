@@ -46,7 +46,7 @@ export default async function Home({
       // What this user has marked done (private to them)
       supabase
         .from('completions')
-        .select('announcement_id')
+        .select('announcement_id, done_at')
         .eq('user_id', user.id),
       // What this user has already opened (private to them)
       supabase
@@ -70,6 +70,9 @@ export default async function Home({
   )
   const doneSet = new Set<string>(
     (myDone ?? []).map((d) => d.announcement_id as string)
+  )
+  const doneAtMap = new Map<string, string>(
+    (myDone ?? []).map((d) => [d.announcement_id as string, d.done_at as string])
   )
 
   const seenSet = new Set<string>(
@@ -102,6 +105,7 @@ export default async function Home({
     author: authorName(a.profiles),
     doAt: doMap.get(a.id as string) ?? null,
     done: doneSet.has(a.id as string),
+    doneAt: doneAtMap.get(a.id as string) ?? null,
     isNew: !seenSet.has(a.id as string),
     // Admin can edit any; a mod only their own
     canEdit:
