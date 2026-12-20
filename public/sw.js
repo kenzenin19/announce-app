@@ -16,7 +16,7 @@ const OFFLINE_HTML = `<!doctype html>
            text-align: center; background: #fff; color: #111827; }
     @media (prefers-color-scheme: dark) { body { background: #111827; color: #f9fafb; } }
     button { margin-top: 16px; padding: 10px 18px; border-radius: 8px; border: 0;
-             background: #4f46e5; color: #fff; font-size: 15px; }
+             background: #0b6b61; color: #fff; font-size: 15px; }
   </style>
 </head>
 <body>
@@ -66,6 +66,8 @@ self.addEventListener('push', (event) => {
     self.registration.showNotification(title, {
       body: data.body || '',
       icon: '/icons/icon-192.png',
+      // small one-color icon in the Android status bar
+      badge: '/icons/badge-96.png',
       tag: data.tag || undefined,
       data: { url: data.url || '/' },
     })
