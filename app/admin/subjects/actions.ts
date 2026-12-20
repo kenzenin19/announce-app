@@ -88,6 +88,20 @@ export async function moveOption(
   return {}
 }
 
+// Admin only (the database checks it): set or clear a course's full name.
+export async function setCourseLongName(name: string, long: string): Promise<Result> {
+  const { supabase, user } = await db()
+  if (!user) return { error: 'You are signed out. Please log in again.' }
+
+  const { error } = await supabase.rpc('options_set_long_name', {
+    p_name: name,
+    p_long: long,
+  })
+  if (error) return { error: error.message }
+  done()
+  return {}
+}
+
 // Admin only (the database checks it): everyone must confirm their courses again.
 export async function requestRepick(): Promise<Result> {
   const { supabase, user } = await db()

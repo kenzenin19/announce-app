@@ -2,9 +2,9 @@
 
 import { useState, useTransition } from 'react'
 import { ArrowDown, ArrowUp } from 'lucide-react'
-import { addOption, deleteOption, moveOption, renameOption } from './actions'
+import { addOption, deleteOption, moveOption, renameOption, setCourseLongName } from './actions'
 
-type Item = { name: string; count: number }
+type Item = { name: string; count: number; long?: string }
 
 // One list (subjects or types): add, rename, reorder, delete.
 export function OptionsManager({
@@ -21,6 +21,10 @@ export function OptionsManager({
   const [newName, setNewName] = useState('')
   const [editing, setEditing] = useState<string | null>(null)
   const [editValue, setEditValue] = useState('')
+  const [newLong, setNewLong] = useState('')
+  const [editingLong, setEditingLong] = useState<string | null>(null)
+  const [longValue, setLongValue] = useState('')
+  const isCourse = which === 'subject'
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [pending, start] = useTransition()
 
@@ -45,10 +49,27 @@ export function OptionsManager({
     e.preventDefault()
     const name = newName.trim()
     if (!name) return
+    const long = newLong.trim()
     run(
-      () => addOption(which, name),
+      async () => {
+        const res = await addOption(which, name)
+        if (res.error || !isCourse || !long) return res
+        return setCourseLongName(name, long)
+      },
       () => `Added ${name}.`,
-      () => setNewName('')
+      () => {
+        setNewName('')
+        setNewLong('')
+      }
+    )
+  }
+
+  function saveLong(name: string) {
+    const long = longValue.trim()
+    run(
+      () => setCourseLongName(name, long),
+      () => (long ? `Full name of ${name} saved.` : `Full name of ${name} cleared.`),
+      () => setEditingLong(null)
     )
   }
 
@@ -94,6 +115,17 @@ export function OptionsManager({
           aria-label={`New ${noun} name`}
           disabled={pending}
         />
+        {isCourse && (
+          <input
+            className="input"
+            value={newLong}
+            onChange={(e) => setNewLong(e.target.value)}
+            maxLength={80}
+            placeholder="Full name (optional), like Data Structures"
+            aria-label="Full course name (optional)"
+            disabled={pending}
+          />
+        )}
         <button
           type="submit"
           className="btn btn-primary"
@@ -117,7 +149,37 @@ export function OptionsManager({
         <ul className="adm-list">
           {items.map((it, i) => (
             <li key={it.name} className="adm-item">
-              {editing === it.name ? (
+              {editingLong === it.name ? (
+                <form
+                  className="sj-edit"
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    saveLong(it.name)
+                  }}
+                >
+                  <input
+                    className="input"
+                    value={longValue}
+                    onChange={(e) => setLongValue(e.target.value)}
+                    maxLength={80}
+                    placeholder="Full name, like Machine Learning"
+                    aria-label={`Full name for ${it.name}`}
+                    autoFocus
+                    disabled={pending}
+                  />
+                  <button type="submit" className="btn btn-primary btn-sm" disabled={pending}>
+                    Save
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => setEditingLong(null)}
+                    disabled={pending}
+                  >
+                    Cancel
+                  </button>
+                </form>
+              ) : editing === it.name ? (
                 <form
                   className="sj-edit"
                   onSubmit={(e) => {
@@ -150,6 +212,9 @@ export function OptionsManager({
                 <>
                   <div className="adm-main">
                     <p className="adm-name">{it.name}</p>
+                    {isCourse && (
+                      <p className="hint">{it.long ? it.long : 'No full name yet'}</p>
+                    )}
                     <p className="hint">
                       {it.count === 0
                         ? 'Not used yet'
@@ -191,6 +256,20 @@ export function OptionsManager({
                     >
                       Rename
                     </button>
+                    {isCourse && (
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        disabled={pending}
+                        onClick={() => {
+                          setEditingLong(it.name)
+                          setLongValue(it.long ?? '')
+                          setMsg(null)
+                        }}
+                      >
+                        Full name
+                      </button>
+                    )}
                     <button
                       type="button"
                       className="btn btn-danger btn-sm"

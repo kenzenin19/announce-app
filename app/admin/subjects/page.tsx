@@ -11,12 +11,17 @@ export default async function SubjectsPage() {
   const { supabase, role } = await getCurrentUser()
   if (role !== 'admin') redirect('/')
 
-  const [s, k, p, used] = await Promise.all([
+  const [s, k, p, used, longs] = await Promise.all([
     supabase.from('subjects').select('name').order('sort_order', { ascending: true }),
     supabase.from('kinds').select('name').order('sort_order', { ascending: true }),
     supabase.from('platforms').select('name').order('sort_order', { ascending: true }),
     supabase.from('announcements').select('subject, kind, platform'),
+    // only exists after the long-names SQL (file 20); if missing we just show no long names
+    supabase.from('subjects').select('name, long_name'),
   ])
+  const longOf = new Map<string, string>(
+    (longs.data ?? []).map((r) => [r.name as string, (r.long_name as string | null) ?? ''])
+  )
 
   // How many announcements use each name
   const subjectCount = new Map<string, number>()
@@ -34,6 +39,7 @@ export default async function SubjectsPage() {
   const subjects = (s.data ?? []).map((r) => ({
     name: r.name as string,
     count: subjectCount.get(r.name as string) ?? 0,
+    long: longOf.get(r.name as string) ?? '',
   }))
   const kinds = (k.data ?? []).map((r) => ({
     name: r.name as string,
