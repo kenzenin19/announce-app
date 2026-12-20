@@ -7,16 +7,23 @@ import { getCurrentUser } from '@/lib/auth'
 export const getSubjectPrefs = cache(async () => {
   const { supabase, user } = await getCurrentUser()
 
-  const [{ data: prof, error: pErr }, { data: hid, error: hErr }] = await Promise.all([
+  const [
+    { data: prof, error: pErr },
+    { data: hid, error: hErr },
+    { data: rp },
+  ] = await Promise.all([
     supabase.from('profiles').select('subjects_set').eq('id', user.id).maybeSingle(),
     supabase.from('user_hidden_subjects').select('subject').eq('user_id', user.id),
+    // only exists after the courses SQL (file 19); a failed read just means "no"
+    supabase.from('profiles').select('subjects_repick').eq('id', user.id).maybeSingle(),
   ])
 
   const needsPick = !pErr && prof ? prof.subjects_set === false : false
+  const repick = rp ? rp.subjects_repick === true : false
   const hidden = new Set<string>(
     !hErr && hid ? hid.map((r) => r.subject as string) : []
   )
-  return { needsPick, hidden }
+  return { needsPick, repick, hidden }
 })
 
 // "None" and empty subjects are always shown.
