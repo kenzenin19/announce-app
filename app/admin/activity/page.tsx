@@ -1,94 +1,51 @@
-import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { Shell } from '@/components/app-shell'
 import { getCurrentUser } from '@/lib/auth'
-import { formatDateTime } from '@/lib/format'
 import { AdminTabs } from '../admin-tabs'
+import { OptionsManager } from './options-manager'
 import '../admin.css'
+import './subjects.css'
+import { RepickPanel } from '@/components/repick-panel'
 
-const PAGE_SIZE = 50
-
-const ACTIONS: Record<string, string> = {
-  posted: 'Posted',
-  edited: 'Edited',
-  deleted: 'Deleted',
-  role_changed: 'Role changed',
-  signed_up: 'Signed up',
-  login: 'Logged in',
-  settings: 'Changed settings',
-  options: 'Changed courses/types',
-}
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-type Entry = {
-  id: string
-  user_id: string | null
-  user_name: string | null
-  action: string
-  announcement_id: string | null
-  detail: string | null
-  created_at: string
-}
-
-export default async function ActivityPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ page?: string; user?: string; action?: string }>
-}) {
+export default async function SubjectsPage() {
   const { supabase, role } = await getCurrentUser()
   if (role !== 'admin') redirect('/')
 
-  const sp = await searchParams
-  const page = Math.max(1, Number.parseInt(sp.page ?? '1', 10) || 1)
-  const userFilter = sp.user && UUID.test(sp.user) ? sp.user : ''
-  const actionFilter = sp.action && ACTIONS[sp.action] ? sp.action : ''
-  const from = (page - 1) * PAGE_SIZE
-
-  let query = supabase
-    .from('activity_log')
-    .select('id, user_id, user_name, action, announcement_id, detail, created_at', {
-      count: 'exact',
-    })
-    .order('created_at', { ascending: false })
-    .range(from, from + PAGE_SIZE - 1)
-  if (userFilter) query = query.eq('user_id', userFilter)
-  if (actionFilter) query = query.eq('action', actionFilter)
-
-  const [{ data, count, error }, { data: people }] = await Promise.all([
-    query,
-    supabase.from('profiles').select('id, name').order('name', { ascending: true }),
+  const [s, k, p, used] = await Promise.all([
+    supabase.from('subjects').select('name').order('sort_order', { ascending: true }),
+    supabase.from('kinds').select('name').order('sort_order', { ascending: true }),
+    supabase.from('platforms').select('name').order('sort_order', { ascending: true }),
+    supabase.from('announcements').select('subject, kind, platform'),
   ])
 
-  const entries = (data ?? []) as Entry[]
-  const total = count ?? 0
-  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE))
-
-  // Only link to announcements that still exist
-  const ids = [
-    ...new Set(
-      entries
-        .filter((e) => e.announcement_id && e.action !== 'deleted')
-        .map((e) => e.announcement_id as string)
-    ),
-  ]
-  const alive = new Set<string>()
-  if (ids.length) {
-    const { data: found } = await supabase
-      .from('announcements')
-      .select('id')
-      .in('id', ids)
-    for (const r of found ?? []) alive.add(r.id as string)
+  // How many announcements use each name
+  const subjectCount = new Map<string, number>()
+  const kindCount = new Map<string, number>()
+  const platformCount = new Map<string, number>()
+  for (const r of used.data ?? []) {
+    const a = r.subject as string
+    const b = r.kind as string
+    subjectCount.set(a, (subjectCount.get(a) ?? 0) + 1)
+    kindCount.set(b, (kindCount.get(b) ?? 0) + 1)
+    const c = r.platform as string
+    platformCount.set(c, (platformCount.get(c) ?? 0) + 1)
   }
 
-  function pageHref(n: number) {
-    const q = new URLSearchParams()
-    if (userFilter) q.set('user', userFilter)
-    if (actionFilter) q.set('action', actionFilter)
-    if (n > 1) q.set('page', String(n))
-    const s = q.toString()
-    return s ? `/admin/activity?${s}` : '/admin/activity'
-  }
+  const subjects = (s.data ?? []).map((r) => ({
+    name: r.name as string,
+    count: subjectCount.get(r.name as string) ?? 0,
+  }))
+  const kinds = (k.data ?? []).map((r) => ({
+    name: r.name as string,
+    count: kindCount.get(r.name as string) ?? 0,
+  }))
+
+  const platforms = (p.data ?? []).map((r) => ({
+    name: r.name as string,
+    count: platformCount.get(r.name as string) ?? 0,
+  }))
+
+  const missing = s.error || k.error || p.error
 
   return (
     <Shell>
@@ -97,117 +54,32 @@ export default async function ActivityPage({
         <p className="sub">Members, announcements and what people have been doing.</p>
       </div>
 
-      <AdminTabs active="activity" />
+      <AdminTabs active="subjects" />
 
-      <form method="get" action="/admin/activity" className="adm-filters">
-        <div className="field">
-          <label htmlFor="f-user">Person</label>
-          <select
-            id="f-user"
-            name="user"
-            className="input select"
-            defaultValue={userFilter}
-          >
-            <option value="">Everyone</option>
-            {(people ?? []).map((p) => (
-              <option key={p.id as string} value={p.id as string}>
-                {(p.name as string) || 'No name'}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor="f-action">What</label>
-          <select
-            id="f-action"
-            name="action"
-            className="input select"
-            defaultValue={actionFilter}
-          >
-            <option value="">Everything</option>
-            {Object.entries(ACTIONS).map(([k, label]) => (
-              <option key={k} value={k}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="adm-filter-btns">
-          <button type="submit" className="btn btn-primary">
-            Filter
-          </button>
-          {(userFilter || actionFilter) && (
-            <Link href="/admin/activity" className="btn btn-secondary">
-              Clear
-            </Link>
-          )}
-        </div>
-      </form>
+      <RepickPanel />
 
-      <section className="panel" aria-label="Activity">
-        {error ? (
-          <p className="err adm-pad" role="alert">
-            Couldn&apos;t load activity: {error.message}
-          </p>
-        ) : entries.length === 0 ? (
-          <p className="empty adm-pad">
-            {userFilter || actionFilter
-              ? 'No activity matches that filter.'
-              : 'No activity yet. It shows up here as people use the app.'}
-          </p>
-        ) : (
-          <ul className="adm-list">
-            {entries.map((e) => (
-              <li key={e.id} className="adm-item adm-item-top">
-                <div className="adm-main">
-                  <p className="adm-name">
-                    {e.user_name ?? 'System'}
-                    <span className={`adm-pill adm-pill-${e.action}`}>
-                      {ACTIONS[e.action] ?? e.action}
-                    </span>
-                  </p>
-                  {e.detail ? (
-                    e.announcement_id && alive.has(e.announcement_id) ? (
-                      <Link
-                        href={`/announcements/${e.announcement_id}`}
-                        className="adm-link adm-detail"
-                      >
-                        {e.detail}
-                      </Link>
-                    ) : (
-                      <p className="adm-detail">{e.detail}</p>
-                    )
-                  ) : null}
-                </div>
-                <time className="adm-time" dateTime={e.created_at}>
-                  {formatDateTime(e.created_at)}
-                </time>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <div className="adm-pager">
-        <p className="hint">
-          {total === 0
-            ? ''
-            : `${from + 1}–${Math.min(from + PAGE_SIZE, total)} of ${total}`}
-          {total > 0 ? ' · kept for 90 days' : ''}
+      {missing ? (
+        <p className="notice notice-err" role="alert">
+          Couldn&apos;t load the lists: {(s.error ?? k.error ?? p.error)?.message}. Did you run the
+          subjects SQL (file 16) and the platform SQL (file 17)?
         </p>
-        <div className="adm-pager-btns">
-          {page > 1 && (
-            <Link href={pageHref(page - 1)} className="btn btn-secondary btn-sm">
-              Newer
-            </Link>
-          )}
-          {page < pages && (
-            <Link href={pageHref(page + 1)} className="btn btn-secondary btn-sm">
-              Older
-            </Link>
-          )}
-        </div>
-      </div>
+      ) : (
+        <>
+          <p className="hint">
+            Changes show up right away in the New and Edit forms and on the board. Renaming
+            or deleting never sends notifications. A deleted course, type or platform
+            becomes &ldquo;None&rdquo; on the announcements that used it.
+          </p>
+          <OptionsManager which="subject" title="Courses" noun="course" items={subjects} />
+          <OptionsManager which="kind" title="Types" noun="type" items={kinds} />
+          <OptionsManager
+            which="platform"
+            title="Platforms"
+            noun="platform"
+            items={platforms}
+          />
+        </>
+      )}
     </Shell>
   )
 }
