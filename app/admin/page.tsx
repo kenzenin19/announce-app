@@ -37,7 +37,7 @@ export default async function AdminPage() {
     supabase
       .from('announcements')
       .select(
-        'id, title, due_at, created_at, subject, kind, profiles!announcements_created_by_fkey(name)'
+        'id, title, due_at, created_at, subject, kind, platform, profiles!announcements_created_by_fkey(name)'
       )
       .order('created_at', { ascending: false })
       .limit(100),
@@ -120,7 +120,11 @@ export default async function AdminPage() {
             {anns.map((a) => (
               <li key={a.id as string} className="adm-item">
                 <div className="adm-main">
-                  <AnnTags subject={a.subject as string} kind={a.kind as string} />
+                  <AnnTags
+                    subject={a.subject as string}
+                    kind={a.kind as string}
+                    platform={a.platform as string}
+                  />
                   <p className="adm-name">
                     <Link href={`/announcements/${a.id}`} className="adm-link">
                       {a.title as string}
