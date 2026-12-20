@@ -39,6 +39,7 @@ export default async function WelcomePage() {
         </p>
         <SubjectPicker
           subjects={courses}
+          longNames={options.subjectLong}
           initial={initial}
           first
           note={repick ? '' : 'Anything already past due will be marked done for you.'}
