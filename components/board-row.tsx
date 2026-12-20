@@ -37,7 +37,7 @@ export function BoardRow({ a }: { a: BoardItem }) {
           )}
           <div style={{ minWidth: 0 }} className={hasPill ? 'has-pill' : undefined}>
             {isNew && <span className="sr-only">New. </span>}
-            <AnnTags subject={a.subject} kind={a.kind} />
+            <AnnTags subject={a.subject} kind={a.kind} platform={a.platform} />
             {/* Phones: the due date sits under the subject and type */}
             {!done && (
               <p className="row-due phone-only">
@@ -92,9 +92,6 @@ export function BoardRow({ a }: { a: BoardItem }) {
         <div className="expand-clip">
           <div className="expand-body">
             <p className="expand-text">{a.body || 'No details.'}</p>
-            {a.platform && a.platform !== 'None' && (
-              <p className="expand-meta">Platform: {a.platform}</p>
-            )}
             <p className="expand-meta">
               {a.author ? `Posted by ${a.author}` : 'Posted'} ·{' '}
               {formatDateTime(a.created_at)}

@@ -1,0 +1,38 @@
+.bell{overflow:visible;display:block}
+.bell .b-fr{fill:none;stroke:#0a3d42;stroke-width:28;stroke-linejoin:miter;stroke-miterlimit:10}
+.bell .b-lp,.bell .b-lp2{fill:none;stroke:#0a3d42;stroke-width:22;stroke-linejoin:miter}
+.bell .b-ln{fill:none;stroke:#14b8a6;stroke-width:5}
+.bell .b-pale{fill:#e3f6f3}
+.bell .b-nv{fill:#0a3d42}
+.bell .b-bl{fill:#14b8a6}
+.bell .b-swing,.bell .b-clap{transform-box:view-box}
+.bell .b-swing{transform-origin:512px 190px}
+.bell .b-clap{transform-origin:512px 812px}
+.bell .b-chev,.bell .b-under,.bell .b-let,.bell .b-sq{transform-box:fill-box}
+.bell .b-let,.bell .b-sq{transform-origin:center}
+.bell .b-under{transform-origin:left center}
+
+.bell .b-fr,.bell .b-lp,.bell .b-ln{stroke-dasharray:1}
+.bell .b-fr{animation:b-draw .8s cubic-bezier(.6,0,.2,1) backwards}
+.bell .b-lp{animation:b-draw .5s cubic-bezier(.6,0,.2,1) .1s backwards}
+.bell .b-ln{animation:b-draw 1s cubic-bezier(.6,0,.2,1) 1s backwards}
+.bell .b-pale{animation:b-fade .6s ease .9s backwards}
+.bell .b-chev{animation:b-spread 2.4s linear 1s backwards}
+.bell .b-let{animation:b-up .4s cubic-bezier(.2,.7,.2,1) backwards}
+.bell .b-sq{animation:b-step .01s linear backwards}
+.bell .b-under{animation:b-wipe .45s ease 4s backwards}
+.bell .b-swing{animation:b-swing 6s ease-in-out 5s infinite}
+.bell .b-clap{animation:b-clap 6s ease-in-out 5s infinite}
+.bell .b-s3{animation:b-step .01s linear 3.95s backwards,b-blink 2s steps(1) 5s infinite}
+
+@keyframes b-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes b-fade{from{opacity:0}to{opacity:1}}
+@keyframes b-spread{0%{opacity:0;transform:translateX(var(--cx)) scale(.5)}18%{opacity:1;transform:translateX(var(--cx)) scale(1)}38%{opacity:1;transform:translateX(var(--cx));animation-timing-function:cubic-bezier(.65,0,.25,1)}100%{opacity:1;transform:none}}
+@keyframes b-up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes b-step{from{opacity:0}to{opacity:1}}
+@keyframes b-wipe{from{transform:scaleX(0)}to{transform:none}}
+@keyframes b-blink{0%{opacity:1}50%{opacity:.25}}
+@keyframes b-swing{0%{transform:rotate(0)}5%{transform:rotate(6deg)}12%{transform:rotate(-5deg)}19%{transform:rotate(3.5deg)}26%{transform:rotate(-2deg)}33%{transform:rotate(1deg)}40%,100%{transform:rotate(0)}}
+@keyframes b-clap{0%{transform:rotate(0)}5%{transform:rotate(-14deg)}12%{transform:rotate(11deg)}19%{transform:rotate(-7deg)}26%{transform:rotate(4deg)}33%{transform:rotate(-1.5deg)}40%,100%{transform:rotate(0)}}
+
+@media (prefers-reduced-motion:reduce){.bell *{animation:none!important}}

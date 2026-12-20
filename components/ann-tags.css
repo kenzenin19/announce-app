@@ -1,0 +1,6 @@
+/* The platform tag: outlined, so it is easy to tell apart from the subject and type tags. */
+.tag-platform {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--muted);
+}

@@ -1,18 +1,28 @@
-// Small neutral tags for the subject and type. "None" shows nothing.
+import './ann-tags.css'
+
+// Small tags for the subject, type and platform (where it was announced), in that order.
+// "None" shows nothing. The platform is outlined so it reads differently from the other two.
 export function AnnTags({
   subject,
   kind,
+  platform,
 }: {
   subject?: string | null
   kind?: string | null
+  platform?: string | null
 }) {
-  const tags = [subject, kind].filter((t): t is string => !!t && t !== 'None')
+  const tags = [
+    { text: subject, className: 'tag' },
+    { text: kind, className: 'tag' },
+    { text: platform, className: 'tag tag-platform' },
+  ].filter((t): t is { text: string; className: string } => !!t.text && t.text !== 'None')
+
   if (tags.length === 0) return null
   return (
     <span className="tags">
-      {tags.map((t) => (
-        <span key={t} className="tag">
-          {t}
+      {tags.map((t, i) => (
+        <span key={`${i}-${t.text}`} className={t.className}>
+          {t.text}
         </span>
       ))}
     </span>
