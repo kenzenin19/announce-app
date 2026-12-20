@@ -5,6 +5,7 @@ import { AdminTabs } from '../admin-tabs'
 import { OptionsManager } from './options-manager'
 import '../admin.css'
 import './subjects.css'
+import { RepickPanel } from '@/components/repick-panel'
 
 export default async function SubjectsPage() {
   const { supabase, role } = await getCurrentUser()
@@ -55,6 +56,8 @@ export default async function SubjectsPage() {
 
       <AdminTabs active="subjects" />
 
+      <RepickPanel />
+
       {missing ? (
         <p className="notice notice-err" role="alert">
           Couldn&apos;t load the lists: {(s.error ?? k.error ?? p.error)?.message}. Did you run the
@@ -64,10 +67,10 @@ export default async function SubjectsPage() {
         <>
           <p className="hint">
             Changes show up right away in the New and Edit forms and on the board. Renaming
-            or deleting never sends notifications. A deleted subject, type or platform
+            or deleting never sends notifications. A deleted course, type or platform
             becomes &ldquo;None&rdquo; on the announcements that used it.
           </p>
-          <OptionsManager which="subject" title="Subjects" noun="subject" items={subjects} />
+          <OptionsManager which="subject" title="Courses" noun="course" items={subjects} />
           <OptionsManager which="kind" title="Types" noun="type" items={kinds} />
           <OptionsManager
             which="platform"

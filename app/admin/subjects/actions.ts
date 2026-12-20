@@ -87,3 +87,14 @@ export async function moveOption(
   done()
   return {}
 }
+
+// Admin only (the database checks it): everyone must confirm their courses again.
+export async function requestRepick(): Promise<Result> {
+  const { supabase, user } = await db()
+  if (!user) return { error: 'You are signed out. Please log in again.' }
+
+  const { data, error } = await supabase.rpc('admin_request_repick')
+  if (error) return { error: error.message }
+  done()
+  return { count: typeof data === 'number' ? data : 0 }
+}
