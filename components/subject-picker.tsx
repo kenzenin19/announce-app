@@ -9,11 +9,13 @@ import './subject-picker.css'
 // Saving asks "are you sure?" first.
 export function SubjectPicker({
   subjects,
+  longNames = {},
   initial,
   first = false,
   note,
 }: {
   subjects: string[]
+  longNames?: Record<string, string>
   initial: string[]
   first?: boolean
   note?: string
@@ -55,19 +57,27 @@ export function SubjectPicker({
       <p className="pick-count" aria-live="polite">
         {n}/{subjects.length} courses picked
       </p>
-      <div className="pick-grid" role="group" aria-label="Courses">
-        {subjects.map((s) => (
-          <button
-            key={s}
-            type="button"
-            className="pick-chip"
-            aria-pressed={chosen.includes(s)}
-            onClick={() => toggle(s)}
-            disabled={pending}
-          >
-            {s}
-          </button>
-        ))}
+      <div className="pick-list" role="group" aria-label="Courses">
+        {subjects.map((s) => {
+          const on = chosen.includes(s)
+          const long = longNames[s]
+          return (
+            <button
+              key={s}
+              type="button"
+              className="pick-row"
+              aria-pressed={on}
+              onClick={() => toggle(s)}
+              disabled={pending}
+            >
+              <span className="pick-box" aria-hidden="true">
+                {on ? '✓' : ''}
+              </span>
+              <span className="pick-long">{long || s}</span>
+              {long && <span className="pick-short">{s}</span>}
+            </button>
+          )
+        })}
       </div>
       <div className="pick-tools">
         <button type="button" className="pick-link" onClick={() => setChosen(subjects)}>
