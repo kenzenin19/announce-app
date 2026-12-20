@@ -24,7 +24,7 @@ function readForm(
   if (!title) return { error: 'Title is required.' } as const
   if (title.length > 200) return { error: 'Title is too long (max 200).' } as const
   if (!subjects.includes(subject))
-    return { error: 'Pick a subject from the list.' } as const
+    return { error: 'Pick a course from the list.' } as const
   if (!kinds.includes(kind))
     return { error: 'Pick a type from the list.' } as const
   if (!platforms.includes(platform))
