@@ -76,7 +76,7 @@ export function AnnouncementForm({
 
       <div className="field-row">
         <div className="field">
-          <label htmlFor="subject">Subject</label>
+          <label htmlFor="subject">Course</label>
           <select
             id="subject"
             name="subject"
