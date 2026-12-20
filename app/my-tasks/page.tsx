@@ -15,6 +15,7 @@ type Ann = {
   due_at: string | null
   subject: string | null
   kind: string | null
+  platform: string | null
 }
 type Item = Ann & { do_at: string }
 
@@ -49,7 +50,7 @@ export default async function MyDoDatesPage() {
     await Promise.all([
       supabase
         .from('do_dates')
-        .select('do_at, announcements(id, title, due_at, subject, kind)')
+        .select('do_at, announcements(id, title, due_at, subject, kind, platform)')
         .eq('user_id', user.id)
         .order('do_at', { ascending: true }),
       // Only to count open announcements that have no do date yet
@@ -184,7 +185,7 @@ function DoRow({ item, done }: { item: Item; done: boolean }) {
       <Link href={`/announcements/${item.id}`} className="row dorow">
         <span className="dotime">{timeOf(item.do_at)}</span>
         <div className="dorow-body">
-          <AnnTags subject={item.subject} kind={item.kind} />
+          <AnnTags subject={item.subject} kind={item.kind} platform={item.platform} />
           <h3 className="row-title">{item.title}</h3>
           {!done && (
             <p className="dorow-due">
