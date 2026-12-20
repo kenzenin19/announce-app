@@ -69,3 +69,19 @@
   color: var(--accent);
   text-decoration: underline;
 }
+.pick-count {
+  margin: 12px 0 0;
+  font-weight: 600;
+}
+.pick-dialog {
+  max-width: 420px;
+  width: calc(100% - 32px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  background: var(--surface);
+  color: var(--text);
+}
+.pick-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}

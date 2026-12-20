@@ -26,7 +26,7 @@ function group(items: BoardItem[], sort: Sort, order: string[]) {
   return names
     .map((n) => ({
       label:
-        n === 'None' ? (sort === 'subject' ? 'No subject' : 'No type') : n,
+        n === 'None' ? (sort === 'subject' ? 'No course' : 'No type') : n,
       items: items.filter((i) => pick(i) === n),
     }))
     .filter((g) => g.items.length > 0)
@@ -119,7 +119,7 @@ export function BoardView({
 
   const choices =
     sort === 'subject' ? subjects : sort === 'kind' ? kinds : null
-  const noneLabel = sort === 'subject' ? 'No subject' : 'No type'
+  const noneLabel = sort === 'subject' ? 'No course' : 'No type'
   const countOf = (name: string) =>
     items.filter((i) => !i.done && field(i) === name).length
 
@@ -189,7 +189,7 @@ export function BoardView({
                 aria-pressed={sort === 'subject'}
                 onClick={() => pickSort('subject')}
               >
-                Subject
+                Course
               </button>
               <button
                 type="button"
@@ -205,7 +205,7 @@ export function BoardView({
             <div
               className="chips"
               role="group"
-              aria-label={sort === 'subject' ? 'Pick a subject' : 'Pick a type'}
+              aria-label={sort === 'subject' ? 'Pick a course' : 'Pick a type'}
             >
               {[ALL, ...choices.filter((c) => c !== 'None'), 'None'].map((c) => {
                 const active = pick === c
