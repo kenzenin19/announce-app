@@ -6,6 +6,8 @@ import { PostedBanner } from '@/components/posted-banner'
 import { PushToggle } from '@/components/push-toggle'
 import { getCurrentUser, canPost } from '@/lib/auth'
 import { loadOptions } from '@/lib/options-server'
+import { getSubjectPrefs, isShown } from '@/lib/subjects'
+import { SubjectsFooter } from '@/components/subjects-footer'
 import { authorName, dueStatus } from '@/lib/format'
 
 export default async function Home({
@@ -15,6 +17,7 @@ export default async function Home({
 }) {
   const { posted } = await searchParams
   const { supabase, user, role } = await getCurrentUser()
+  const { hidden } = await getSubjectPrefs()
   const nowIso = new Date().toISOString()
 
   // Ask the database all the questions at the same time
@@ -81,7 +84,12 @@ export default async function Home({
     updated_at: n.updated_at as string,
   }))
 
-  const items: BoardItem[] = (announcements ?? []).map((a) => ({
+  // Only the subjects this person turned on (None is always shown)
+  const shownAnnouncements = (announcements ?? []).filter((a) =>
+    isShown(hidden, a.subject as string | null)
+  )
+
+  const items: BoardItem[] = shownAnnouncements.map((a) => ({
     id: a.id as string,
     title: a.title as string,
     body: (a.body as string) ?? '',
@@ -129,7 +137,7 @@ export default async function Home({
         items={items}
         finding={finding}
         canPost={canPost(role)}
-        subjects={options.subjects}
+        subjects={options.subjects.filter((x) => isShown(hidden, x))}
         kinds={options.kinds}
         notices={
           <>
@@ -143,6 +151,10 @@ export default async function Home({
             )}
           </>
         }
+      />
+      <SubjectsFooter
+        on={options.subjects.filter((x) => x !== 'None' && isShown(hidden, x)).length}
+        total={options.subjects.filter((x) => x !== 'None').length}
       />
     </Shell>
   )
