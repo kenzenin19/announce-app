@@ -51,6 +51,7 @@ export default async function SettingsPage() {
           </p>
           <SubjectPicker
             subjects={allSubjects}
+            longNames={options.subjectLong}
             initial={allSubjects.filter((x) => isShown(hidden, x))}
           />
         </section>
