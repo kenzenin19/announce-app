@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { refreshBordersLater } from '@/lib/borders-server'
 
 type ActionState = { error?: string; message?: string } | undefined
 
@@ -12,7 +13,7 @@ export async function login(
 ): Promise<ActionState> {
   const supabase = await createClient()
 
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email: String(formData.get('email') ?? '').trim(),
     password: String(formData.get('password') ?? ''),
   })
@@ -22,6 +23,14 @@ export async function login(
   // Admin activity log. Never block a login because of it.
   try {
     await supabase.rpc('log_login')
+  } catch {
+    // ignore
+  }
+
+  // Login streak for the border quests. Never block a login because of it either.
+  try {
+    await supabase.rpc('record_login_day')
+    if (data.user) refreshBordersLater(data.user.id)
   } catch {
     // ignore
   }
