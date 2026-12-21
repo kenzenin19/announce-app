@@ -1,3 +1,4 @@
+import { Avatar } from '@/components/avatar'
 import Link from 'next/link'
 import { Shell } from '@/components/app-shell'
 import { AnnTags } from '@/components/ann-tags'
@@ -44,7 +45,7 @@ function timeOf(iso: string) {
 }
 
 export default async function MyDoDatesPage() {
-  const { supabase, user } = await getCurrentUser()
+  const { supabase, user, avatar } = await getCurrentUser()
   const { hidden } = await getSubjectPrefs()
 
   // All three lookups at the same time
@@ -110,7 +111,10 @@ export default async function MyDoDatesPage() {
   return (
     <Shell>
       <div>
-        <h1 className="title">My do dates</h1>
+        <h1 className="title" style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+          <Avatar user={avatar} size={32} />
+          My do dates
+        </h1>
         <p className="sub">{sub}</p>
       </div>
 
