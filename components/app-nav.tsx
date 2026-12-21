@@ -7,9 +7,12 @@ import { ListChecks, Megaphone, Plus } from 'lucide-react'
 export function AppNav({
   canPost,
   variant,
+  children,
 }: {
   canPost: boolean
   variant: 'top' | 'tabs'
+  // Extra last tab (the Menu button on phones)
+  children?: React.ReactNode
 }) {
   const path = usePathname() ?? '/'
 
@@ -50,6 +53,7 @@ export function AppNav({
         <ListChecks size={20} strokeWidth={1.75} aria-hidden="true" />
         Do dates
       </Link>
+      {children}
     </nav>
   )
 }

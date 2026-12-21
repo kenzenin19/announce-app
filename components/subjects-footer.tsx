@@ -7,7 +7,7 @@ export function SubjectsFooter({ on, total }: { on: number; total: number }) {
   return (
     <p className="subjects-foot">
       {on}/{total} courses picked.{' '}
-      <Link href="/settings#subjects">Change my courses</Link>
+      <Link href="/settings/courses">Change my courses</Link>
     </p>
   )
 }

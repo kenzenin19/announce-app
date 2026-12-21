@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { getCurrentUser, canPost } from '@/lib/auth'
 import { NotificationBell } from '@/components/notification-bell'
 import { AppNav } from '@/components/app-nav'
-import { UserMenu } from '@/components/user-menu'
+import { AccountMenu } from '@/components/account-menu'
 import { Mark } from '@/components/mark'
 import { redirect } from 'next/navigation'
 import { getSubjectPrefs } from '@/lib/subjects'
@@ -27,14 +27,16 @@ export async function Shell({ children }: { children: React.ReactNode }) {
           <AppNav canPost={poster} variant="top" />
           <div className="topbar-right">
             <NotificationBell />
-            <UserMenu name={name} role={role} avatar={avatar} />
+            <AccountMenu name={name} role={role} avatar={avatar} variant="top" />
           </div>
         </div>
       </header>
 
       <main className="wrap page">{children}</main>
 
-      <AppNav canPost={poster} variant="tabs" />
+      <AppNav canPost={poster} variant="tabs">
+        <AccountMenu name={name} role={role} avatar={avatar} variant="tab" />
+      </AppNav>
       <DailyCheck />
     </>
   )
