@@ -193,3 +193,11 @@ a.adm-detail {
     width: 100%;
   }
 }
+
+/* avatar at the start of a member / activity row; the margin leaves room for its border */
+.adm-av {
+  margin: 0 14px 0 8px;
+}
+.adm-item .adm-main {
+  flex: 1;
+}

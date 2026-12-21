@@ -2,6 +2,8 @@
 
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { AVATAR_BUCKET } from '@/lib/avatars'
 
 type Result = { error?: string }
 
@@ -60,4 +62,28 @@ export async function removeAnnouncement(id: string): Promise<void> {
   revalidatePath('/admin')
   revalidatePath('/admin/activity')
   revalidatePath('/')
+}
+
+// Admin: remove someone's uploaded photo. They go back to the robot. The database checks the
+// caller is an admin and writes the activity log entry; the photo file is deleted here.
+export async function removeAvatarPhoto(userId: string): Promise<Result> {
+  const { supabase, user, isAdmin } = await requireAdmin()
+  if (!user) return { error: 'You are signed out. Please log in again.' }
+  if (!isAdmin) return { error: 'Only admins can do this.' }
+
+  const { error } = await supabase.rpc('admin_reset_avatar', { p_user: userId })
+  if (error) return { error: error.message }
+
+  // Storage policies only allow people to delete in their own folder, so the server does it
+  try {
+    const admin = createAdminClient()
+    await admin.storage
+      .from(AVATAR_BUCKET)
+      .remove([`${userId}/avatar.webp`, `${userId}/avatar.jpg`])
+  } catch {
+    // the profile is already reset; a leftover file is harmless
+  }
+
+  revalidatePath('/', 'layout')
+  return {}
 }

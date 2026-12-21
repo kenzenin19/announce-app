@@ -1,3 +1,6 @@
+import { Avatar } from '@/components/avatar'
+import { avatarUserFrom } from '@/lib/avatars'
+import { RemovePhotoButton } from './remove-photo-button'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { Pencil } from 'lucide-react'
@@ -22,7 +25,7 @@ export default async function AdminPage() {
   const [members, total, overdue, soon, list] = await Promise.all([
     supabase
       .from('profiles')
-      .select('id, name, role, created_at')
+      .select('id, name, role, created_at, avatar_key, avatar_url, border_key')
       .order('created_at', { ascending: true }),
     supabase.from('announcements').select('id', { count: 'exact', head: true }),
     supabase
@@ -86,6 +89,7 @@ export default async function AdminPage() {
           <ul className="adm-list">
             {people.map((p) => (
               <li key={p.id as string} className="adm-item">
+                <Avatar user={avatarUserFrom(p) ?? { name: '' }} size={36} className="adm-av" />
                 <div className="adm-main">
                   <p className="adm-name">
                     {(p.name as string) || 'No name'}
@@ -93,6 +97,12 @@ export default async function AdminPage() {
                   </p>
                   <p className="hint">Joined {formatShort(p.created_at as string)}</p>
                 </div>
+                {p.avatar_url ? (
+                  <RemovePhotoButton
+                    userId={p.id as string}
+                    name={(p.name as string) || 'this member'}
+                  />
+                ) : null}
                 <RoleSelect
                   userId={p.id as string}
                   name={(p.name as string) || 'this member'}
