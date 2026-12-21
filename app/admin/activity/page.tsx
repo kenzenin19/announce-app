@@ -1,3 +1,5 @@
+import { Avatar } from '@/components/avatar'
+import { avatarUserFrom, type AvatarUser } from '@/lib/avatars'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { Shell } from '@/components/app-shell'
@@ -17,6 +19,7 @@ const ACTIONS: Record<string, string> = {
   login: 'Logged in',
   settings: 'Changed settings',
   options: 'Changed courses/types',
+  avatar_reset: 'Removed photo',
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -57,10 +60,16 @@ export default async function ActivityPage({
 
   const [{ data, count, error }, { data: people }] = await Promise.all([
     query,
-    supabase.from('profiles').select('id, name').order('name', { ascending: true }),
+    supabase
+      .from('profiles')
+      .select('id, name, avatar_key, avatar_url, border_key')
+      .order('name', { ascending: true }),
   ])
 
   const entries = (data ?? []) as Entry[]
+  const peopleById = new Map(
+    (people ?? []).map((p) => [p.id as string, avatarUserFrom(p) as AvatarUser])
+  )
   const total = count ?? 0
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
@@ -159,6 +168,13 @@ export default async function ActivityPage({
           <ul className="adm-list">
             {entries.map((e) => (
               <li key={e.id} className="adm-item adm-item-top">
+                <Avatar
+                  user={
+                    (e.user_id && peopleById.get(e.user_id)) || { name: e.user_name ?? '?' }
+                  }
+                  size={32}
+                  className="adm-av"
+                />
                 <div className="adm-main">
                   <p className="adm-name">
                     {e.user_name ?? 'System'}
