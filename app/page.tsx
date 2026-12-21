@@ -9,6 +9,7 @@ import { loadOptions } from '@/lib/options-server'
 import { getSubjectPrefs, isShown } from '@/lib/subjects'
 import { SubjectsFooter } from '@/components/subjects-footer'
 import { authorName, dueStatus } from '@/lib/format'
+import { avatarUserFrom } from '@/lib/avatars'
 
 export default async function Home({
   searchParams,
@@ -34,7 +35,7 @@ export default async function Home({
       supabase
         .from('announcements')
         .select(
-          'id, title, body, due_at, created_at, updated_at, created_by, subject, kind, platform, profiles!announcements_created_by_fkey(name)'
+          'id, title, body, due_at, created_at, updated_at, created_by, subject, kind, platform, profiles!announcements_created_by_fkey(name, avatar_key, avatar_url, border_key)'
         )
         .order('due_at', { ascending: true, nullsFirst: false })
         .order('created_at', { ascending: false }),
@@ -103,6 +104,7 @@ export default async function Home({
     kind: a.kind as string | null,
     platform: (a.platform as string | null) ?? null,
     author: authorName(a.profiles),
+    authorAvatar: avatarUserFrom(a.profiles),
     doAt: doMap.get(a.id as string) ?? null,
     done: doneSet.has(a.id as string),
     doneAt: doneAtMap.get(a.id as string) ?? null,

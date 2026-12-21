@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { sendPushToUser } from '@/lib/push'
+import { refreshBordersLater } from '@/lib/borders-server'
 
 type Result = { error?: string }
 
@@ -41,6 +42,9 @@ export async function saveSubscription(sub: {
       { onConflict: 'endpoint' }
     )
     if (error) return { error: error.message }
+
+    // Border quests (push notifications on): checked on the server
+    refreshBordersLater(userId)
     return {}
   } catch (e) {
     return { error: e instanceof Error ? e.message : 'Could not save.' }
