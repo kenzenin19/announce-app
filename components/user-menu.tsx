@@ -3,17 +3,20 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { Settings, ShieldCheck } from 'lucide-react'
+import { Avatar } from '@/components/avatar'
 import { LogoutButton } from '@/components/logout-button'
+import type { AvatarUser } from '@/lib/avatars'
 import './user-menu.css'
 
-// Each person gets a stable pale tint of their own hue (identity, not data).
-function tint(name: string) {
-  let h = 0
-  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360
-  return { background: `hsl(${h} 55% 90%)`, color: `hsl(${h} 45% 24%)` }
-}
-
-export function UserMenu({ name, role }: { name: string; role: string }) {
+export function UserMenu({
+  name,
+  role,
+  avatar,
+}: {
+  name: string
+  role: string
+  avatar: AvatarUser
+}) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -32,8 +35,6 @@ export function UserMenu({ name, role }: { name: string; role: string }) {
     }
   }, [])
 
-  const initial = (name.trim()[0] ?? '?').toUpperCase()
-
   return (
     <div className="anchor" ref={ref}>
       <button
@@ -44,16 +45,17 @@ export function UserMenu({ name, role }: { name: string; role: string }) {
         aria-haspopup="true"
         aria-label={`Account menu for ${name}`}
       >
-        <span className="avatar" style={tint(name)}>
-          {initial}
-        </span>
+        <Avatar user={avatar} size={30} />
       </button>
 
       {open && (
         <div className="pop pop-narrow">
-          <div className="menu-who">
-            <strong>{name}</strong>
-            <span>{role}</span>
+          <div className="menu-who menu-who-av">
+            <Avatar user={avatar} size={40} />
+            <div className="menu-who-text">
+              <strong>{name}</strong>
+              <span>{role}</span>
+            </div>
           </div>
           <Link
             href="/settings"

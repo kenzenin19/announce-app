@@ -6,12 +6,13 @@ import { UserMenu } from '@/components/user-menu'
 import { Mark } from '@/components/mark'
 import { redirect } from 'next/navigation'
 import { getSubjectPrefs } from '@/lib/subjects'
+import { DailyCheck } from '@/components/daily-check'
 
 // The frame every signed-in screen sits in: top bar, content column, phone tab bar.
 export async function Shell({ children }: { children: React.ReactNode }) {
-  const { name, role } = await getCurrentUser()
-  // A new account has to pick its subjects first
-  if ((await getSubjectPrefs()).needsPick) redirect('/welcome')
+  const { name, role, avatar, needsGender } = await getCurrentUser()
+  // A new account answers "male or female?" and picks its subjects first
+  if (needsGender || (await getSubjectPrefs()).needsPick) redirect('/welcome')
   const poster = canPost(role)
 
   return (
@@ -26,7 +27,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
           <AppNav canPost={poster} variant="top" />
           <div className="topbar-right">
             <NotificationBell />
-            <UserMenu name={name} role={role} />
+            <UserMenu name={name} role={role} avatar={avatar} />
           </div>
         </div>
       </header>
@@ -34,6 +35,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
       <main className="wrap page">{children}</main>
 
       <AppNav canPost={poster} variant="tabs" />
+      <DailyCheck />
     </>
   )
 }

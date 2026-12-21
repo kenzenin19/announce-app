@@ -1,5 +1,6 @@
 'use client'
 
+import { Avatar } from '@/components/avatar'
 import Link from 'next/link'
 import { useId, useState } from 'react'
 import { Maximize2, Minimize2, Pencil } from 'lucide-react'
@@ -98,6 +99,9 @@ export function BoardRow({ a }: { a: BoardItem }) {
           <div className="expand-body">
             <p className="expand-text">{a.body || 'No details.'}</p>
             <p className="expand-meta">
+              {a.authorAvatar && (
+                <Avatar user={a.authorAvatar} size={18} border={false} className="av-inline" />
+              )}
               {a.author ? `Posted by ${a.author}` : 'Posted'} ·{' '}
               {formatDateTime(a.created_at)}
               {a.updated_at ? ` · Edited ${formatDateTime(a.updated_at)}` : ''}

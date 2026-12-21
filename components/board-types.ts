@@ -1,3 +1,5 @@
+import type { AvatarUser } from '@/lib/avatars'
+
 export type BoardItem = {
   id: string
   title: string
@@ -9,6 +11,7 @@ export type BoardItem = {
   kind: string | null
   platform: string | null
   author: string | null
+  authorAvatar: AvatarUser | null
   doAt: string | null
   done: boolean
   doneAt: string | null

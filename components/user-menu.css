@@ -15,3 +15,25 @@
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
+
+/* Name and role beside the avatar. Extra padding leaves room for the border, which reaches
+   outside the picture and would otherwise be clipped by the menu. */
+.menu-who-av {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 16px 20px 22px;
+}
+.menu-who-text {
+  min-width: 0;
+}
+.menu-who-text strong {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.menu-who-text span {
+  display: block;
+  color: var(--muted);
+  text-transform: capitalize;
+}

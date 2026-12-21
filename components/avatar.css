@@ -1,0 +1,52 @@
+/* <Avatar>: round picture with an optional border drawn on top.
+   The border image is 256px with a ring hole of 144px (56.25%). The picture is 58% of the border
+   box, so the border box is 1 / 0.58 = 172.4138% of the picture, centred (offset -36.2069%). */
+.av {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  line-height: 0;
+  overflow: visible;
+}
+.av-disc {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.av-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.av-pixel {
+  image-rendering: pixelated;
+}
+.av-initial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-weight: 600;
+  line-height: 1;
+}
+.av-ring {
+  position: absolute;
+  left: -36.2069%;
+  top: -36.2069%;
+  width: 172.4138%;
+  height: 172.4138%;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* small avatar in front of a line of text */
+.av-inline {
+  margin-right: 8px;
+  vertical-align: -4px;
+}
