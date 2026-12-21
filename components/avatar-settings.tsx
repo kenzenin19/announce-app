@@ -282,10 +282,11 @@ export function AvatarSettings({ me, free }: { me: AvatarUser; free: string[] })
         <h2 className="panel-h" id="av-pick-h">
           Pick an avatar
         </h2>
-        <p className="hint" style={{ margin: '4px 0 0' }}>
-          Avatars other people already have are hidden.
-          {hasPhoto && ' Picking one replaces your uploaded photo.'}
-        </p>
+        {hasPhoto && (
+          <p className="hint" style={{ margin: '4px 0 0' }}>
+            Picking one replaces your uploaded photo.
+          </p>
+        )}
         <div className="av-grid" role="group" aria-label="Free avatars">
           {free.map((k) => (
             <button
