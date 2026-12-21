@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
+import { refreshBordersLater } from '@/lib/borders-server'
 
 type Result = { error?: string }
 
@@ -31,6 +32,9 @@ export async function saveNotificationSettings(input: {
   )
 
   if (error) return { error: error.message }
+
+  // Border quests (push notifications on): checked on the server
+  refreshBordersLater(user.id)
 
   revalidatePath('/settings')
   return {}
