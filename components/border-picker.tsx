@@ -17,8 +17,6 @@ export type BorderCard = {
   needs: { label: string; value: number; target: number }[]
 }
 
-const STYLE_LABEL = { cute: 'Cute', cool: 'Cool', staff: 'Staff' } as const
-
 // Settings > Borders. Unlocked borders can be worn; locked ones show their quest and progress.
 // (Whether something is unlocked is decided on the server. This only displays it.)
 export function BorderPicker({
@@ -95,7 +93,7 @@ export function BorderPicker({
                   <span className="bd-art">{art}</span>
                   <span className="bd-name">{c.name}</span>
                   <span className="bd-sub">
-                    {STYLE_LABEL[c.style]} · {wearing === c.key ? 'Wearing' : 'Unlocked'}
+                    {wearing === c.key ? 'Wearing' : 'Unlocked'}
                   </span>
                 </button>
               </li>
@@ -106,7 +104,7 @@ export function BorderPicker({
               <div className="bd-card bd-locked">
                 <span className="bd-art bd-art-dim">{art}</span>
                 <span className="bd-name">{c.name}</span>
-                <span className="bd-sub">{STYLE_LABEL[c.style]} · Locked</span>
+                <span className="bd-sub">Locked</span>
                 {c.needs.length === 0 ? (
                   <span className="bd-quest">{c.note}</span>
                 ) : (

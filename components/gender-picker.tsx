@@ -54,11 +54,6 @@ export function GenderPicker() {
           Female
         </button>
       </div>
-      {pending && (
-        <p className="hint" role="status" style={{ marginTop: 12 }}>
-          Finding your avatar…
-        </p>
-      )}
       {error && (
         <p className="err" role="alert" style={{ marginTop: 12 }}>
           {error}
