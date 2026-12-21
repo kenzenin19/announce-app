@@ -36,6 +36,6 @@ export async function saveNotificationSettings(input: {
   // Border quests (push notifications on): checked on the server
   refreshBordersLater(user.id)
 
-  revalidatePath('/settings')
+  revalidatePath('/settings/notifications')
   return {}
 }
