@@ -8,6 +8,8 @@ import { SeenMarker } from '@/components/seen-marker'
 import { DueBadge } from '@/components/due-badge'
 import { getCurrentUser } from '@/lib/auth'
 import { authorName, formatDateTime } from '@/lib/format'
+import { Avatar } from '@/components/avatar'
+import { avatarUserFrom } from '@/lib/avatars'
 import { deleteAnnouncement } from '../actions'
 import { DeleteButton } from './delete-button'
 import { DoDateForm } from './do-date-form'
@@ -25,7 +27,7 @@ export default async function AnnouncementPage({
     supabase
       .from('announcements')
       .select(
-        'id, title, body, due_at, created_at, updated_at, created_by, subject, kind, platform, profiles!announcements_created_by_fkey(name)'
+        'id, title, body, due_at, created_at, updated_at, created_by, subject, kind, platform, profiles!announcements_created_by_fkey(name, avatar_key, avatar_url, border_key)'
       )
       .eq('id', id)
       .maybeSingle(),
@@ -52,6 +54,7 @@ export default async function AnnouncementPage({
     role === 'admin' || (role === 'mod' && a.created_by === user.id)
   const canEdit = canDelete
   const author = authorName(a.profiles)
+  const authorAvatar = avatarUserFrom(a.profiles)
 
   return (
     <Shell>
@@ -95,7 +98,12 @@ export default async function AnnouncementPage({
             </span>
           </dd>
           <dt>Posted by</dt>
-          <dd>{author ?? '—'}</dd>
+          <dd>
+            {authorAvatar && (
+              <Avatar user={authorAvatar} size={28} className="av-inline" />
+            )}
+            {author ?? '—'}
+          </dd>
           <dt>Posted</dt>
           <dd>{formatDateTime(a.created_at)}</dd>
           {a.updated_at && (
