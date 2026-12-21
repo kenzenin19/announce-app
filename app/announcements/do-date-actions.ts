@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
+import { refreshBordersLater } from '@/lib/borders-server'
 
 type Result = { error?: string }
 
@@ -36,6 +37,9 @@ export async function setDoDate(
   )
 
   if (error) return { error: error.message }
+
+  // Border quests (do dates set): checked on the server
+  refreshBordersLater(user.id)
 
   refresh(announcementId)
   return {}

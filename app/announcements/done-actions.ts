@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
+import { refreshBordersLater } from '@/lib/borders-server'
 
 // Mark an announcement done (or not done) for the signed-in person only.
 export async function setDone(
@@ -29,6 +30,9 @@ export async function setDone(
         .eq('user_id', user.id)
 
   if (error) return { error: error.message }
+
+  // Border quests (done marks, done before the due date): checked on the server
+  if (done) refreshBordersLater(user.id)
 
   revalidatePath('/')
   revalidatePath('/my-tasks')
