@@ -48,6 +48,7 @@ export async function postComment(input: {
   tag: string | null
   everyone: boolean
   mentions: string[]
+  parentId?: string | null
   files: { name: string; size: number; type: string }[]
 }): Promise<Result & { commentId?: string; tickets?: UploadTicket[] }> {
   const { supabase, user } = await me()
@@ -73,6 +74,7 @@ export async function postComment(input: {
     p_everyone: input.everyone,
     p_mentions: input.mentions,
     p_expect_files: checked.length > 0,
+    p_parent: input.parentId ?? null,
   })
   if (error) return { error: error.message }
   const commentId = id as string
