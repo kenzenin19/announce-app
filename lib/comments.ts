@@ -18,6 +18,7 @@ export type EditView = { id: string; body: string; tag: CommentTag | null; edite
 export type CommentView = {
   id: string
   userId: string
+  parentId: string | null
   author: AvatarUser
   body: string
   tag: CommentTag | null

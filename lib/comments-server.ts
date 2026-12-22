@@ -9,6 +9,7 @@ export const COMMENT_BUCKET = 'comment-files'
 type Row = {
   id: string
   user_id: string
+  parent_id: string | null
   body: string
   tag: string | null
   mention_everyone: boolean
@@ -34,7 +35,7 @@ export async function loadComments(
     supabase
       .from('comments')
       .select(
-        'id, user_id, body, tag, mention_everyone, mentions, created_at, edited_at, deleted_at, files_kept, files_removed_at, profiles!comments_user_id_fkey(name, avatar_key, avatar_url, border_key), comment_files(id, path, name, mime, size, kind)'
+        'id, user_id, parent_id, body, tag, mention_everyone, mentions, created_at, edited_at, deleted_at, files_kept, files_removed_at, profiles!comments_user_id_fkey(name, avatar_key, avatar_url, border_key), comment_files(id, path, name, mime, size, kind)'
       )
       .eq('announcement_id', announcementId)
       .order('created_at', { ascending: true }),
@@ -122,6 +123,7 @@ export async function loadComments(
     return {
       id: c.id,
       userId: c.user_id,
+      parentId: c.parent_id,
       author: avatarUserFrom(c.profiles) ?? { name: 'Someone' },
       body: c.body,
       tag: (c.tag as CommentTag | null) ?? null,
