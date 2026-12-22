@@ -1,13 +1,15 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { ChevronRight, MessageCircle, X } from 'lucide-react'
 import type { CommentView, PersonView } from '@/lib/comments'
 import { CommentComposer } from './comment-composer'
 import { CommentItem } from './comment-item'
 
-
 type Filter = 'all' | 'reviewer' | 'sauce'
 
+// Closed: one line on the post ("💬 3 comments"). Tap it and the comments open in a sheet with the
+// comment box at the bottom (like Facebook Lite).
 export function CommentSection({
   announcementId,
   comments,
@@ -23,20 +25,24 @@ export function CommentSection({
   isStaff: boolean
   canEveryone: boolean
 }) {
+  const [open, setOpen] = useState(false)
   const [filter, setFilter] = useState<Filter>('all')
 
-  // Opened from a notification: jump to that comment
+  // Opened from a notification (#c-<id>): open the sheet and jump to that comment
   useEffect(() => {
     const go = () => {
       const m = /^#c-([0-9a-f-]{36})$/i.exec(window.location.hash)
       if (!m) return
-      const el = document.getElementById(`c-${m[1]}`)
-      if (!el) return
-      el.scrollIntoView({ block: 'center' })
-      el.classList.add('cm-flash')
-      setTimeout(() => el.classList.remove('cm-flash'), 2200)
+      setOpen(true)
+      setTimeout(() => {
+        const el = document.getElementById(`c-${m[1]}`)
+        if (!el) return
+        el.scrollIntoView({ block: 'center' })
+        el.classList.add('cm-flash')
+        setTimeout(() => el.classList.remove('cm-flash'), 2200)
+      }, 200)
     }
-    const t = setTimeout(go, 150)
+    const t = setTimeout(go, 100)
     window.addEventListener('hashchange', go)
     return () => {
       clearTimeout(t)
@@ -44,37 +50,78 @@ export function CommentSection({
     }
   }, [])
 
+  // Page behind the sheet does not scroll; Escape closes
+  useEffect(() => {
+    if (!open) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prev
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
   const live = comments.filter((c) => !c.deletedAt)
   const shown = comments.filter((c) => filter === 'all' || c.tag === filter)
   const reviewers = live.filter((c) => c.tag === 'reviewer').length
   const sauces = live.filter((c) => c.tag === 'sauce').length
 
   return (
-    <section className="cm" aria-label="Comments">
-      <div className="cm-top">
-        <h2 className="cm-title">Comments{live.length > 0 ? ` · ${live.length}` : ''}</h2>
-        {(reviewers > 0 || sauces > 0) && (
-          <div className="cm-filter" role="group" aria-label="Filter comments">
-            <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>All</button>
-            <button type="button" aria-pressed={filter === 'reviewer'} onClick={() => setFilter('reviewer')}>Reviewer {reviewers}</button>
-            <button type="button" aria-pressed={filter === 'sauce'} onClick={() => setFilter('sauce')}>Sauce {sauces}</button>
-          </div>
-        )}
-      </div>
+    <>
+      <button type="button" className="cm-open" onClick={() => setOpen(true)} aria-haspopup="dialog">
+        <span>
+          <MessageCircle size={18} strokeWidth={1.75} aria-hidden="true" />
+          {live.length === 0 ? 'Add a comment' : `${live.length} comment${live.length === 1 ? '' : 's'}`}
+        </span>
+        <span className="cm-open-view">
+          {live.length === 0 ? '' : 'View'} <ChevronRight size={16} aria-hidden="true" />
+        </span>
+      </button>
 
-      {shown.length === 0 ? (
-        <p className="hint cm-empty">
-          {comments.length === 0 ? 'No comments yet. Start the conversation.' : 'Nothing here.'}
-        </p>
-      ) : (
-        <ul className="cm-list">
-          {shown.map((c) => (
-            <CommentItem key={c.id} c={c} announcementId={announcementId} people={people} me={me} isStaff={isStaff} />
-          ))}
-        </ul>
+      {open && (
+        <div className="cm-sheet-back" onClick={() => setOpen(false)}>
+          <section
+            className="cm-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Comments"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="cm-grab" aria-hidden="true" />
+            <div className="cm-top">
+              <h2 className="cm-title">Comments{live.length > 0 ? ` · ${live.length}` : ''}</h2>
+              <button type="button" className="cm-icon-btn" onClick={() => setOpen(false)} aria-label="Close comments">
+                <X size={20} aria-hidden="true" />
+              </button>
+            </div>
+            {(reviewers > 0 || sauces > 0) && (
+              <div className="cm-filter" role="group" aria-label="Filter comments">
+                <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>All</button>
+                <button type="button" aria-pressed={filter === 'reviewer'} onClick={() => setFilter('reviewer')}>Reviewer {reviewers}</button>
+                <button type="button" aria-pressed={filter === 'sauce'} onClick={() => setFilter('sauce')}>Sauce {sauces}</button>
+              </div>
+            )}
+
+            <div className="cm-scroll">
+              {shown.length === 0 ? (
+                <p className="hint cm-empty">
+                  {comments.length === 0 ? 'No comments yet. Start the conversation.' : 'Nothing here.'}
+                </p>
+              ) : (
+                <ul className="cm-list">
+                  {shown.map((c) => (
+                    <CommentItem key={c.id} c={c} announcementId={announcementId} people={people} me={me} isStaff={isStaff} />
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <CommentComposer announcementId={announcementId} people={people} me={me} canEveryone={canEveryone} />
+          </section>
+        </div>
       )}
-
-      <CommentComposer announcementId={announcementId} people={people} me={me} canEveryone={canEveryone} />
-    </section>
+    </>
   )
 }
