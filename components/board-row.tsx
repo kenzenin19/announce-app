@@ -7,7 +7,7 @@ import { MessageCircle, Maximize2, Minimize2, Pencil } from 'lucide-react'
 import { AnnTags } from '@/components/ann-tags'
 import { DoneToggle } from '@/components/done-toggle'
 import { DueBadge } from '@/components/due-badge'
-import { dueStatus, formatDateTime, formatDoneTag, formatShort } from '@/lib/format'
+import { dueStatus, formatDateTime, formatDoneTag } from '@/lib/format'
 import type { BoardItem } from '@/components/board-types'
 
 // One announcement row (used by the list and by the calendar's day list).
@@ -48,7 +48,6 @@ export function BoardRow({ a }: { a: BoardItem }) {
             {!done && (
               <p className="row-due phone-only">
                 <DueBadge dueAt={a.due_at} variant="text" />
-                {a.doAt ? <span className="do">Do {formatShort(a.doAt)}</span> : null}
               </p>
             )}
             <h2 className="row-title">{a.title}</h2>
@@ -66,7 +65,6 @@ export function BoardRow({ a }: { a: BoardItem }) {
           {!done && (
             <div className="row-side desk-only">
               <DueBadge dueAt={a.due_at} />
-              {a.doAt ? <span className="do">Do {formatShort(a.doAt)}</span> : null}
             </div>
           )}
         </Link>
@@ -110,7 +108,6 @@ export function BoardRow({ a }: { a: BoardItem }) {
               {a.author ? `Posted by ${a.author}` : 'Posted'} ·{' '}
               {formatDateTime(a.created_at)}
               {a.updated_at ? ` · Edited ${formatDateTime(a.updated_at)}` : ''}
-              {a.doAt ? ` · Do ${formatShort(a.doAt)}` : ''}
             </p>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <Link
