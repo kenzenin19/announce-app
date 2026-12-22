@@ -62,6 +62,20 @@ export function CommentComposer({
     return () => clearTimeout(t)
   }, [replyId, replyName])
 
+  const typeRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!menu) return
+    const close = (e: MouseEvent | TouchEvent) => {
+      if (!typeRef.current?.contains(e.target as Node)) setMenu(false)
+    }
+    document.addEventListener('mousedown', close)
+    document.addEventListener('touchstart', close)
+    return () => {
+      document.removeEventListener('mousedown', close)
+      document.removeEventListener('touchstart', close)
+    }
+  }, [menu])
+
   const matches = useMemo(() => {
     if (query === null) return []
     const q = query.toLowerCase()
@@ -263,10 +277,10 @@ export function CommentComposer({
       <div className="cm-row">
         <Avatar user={me} size={30} border={false} className="cm-me" />
         {!replyTo && (
-        <div className="cm-typewrap">
+        <div className="cm-typewrap" ref={typeRef}>
           <button
             type="button"
-            className={`cm-type${tag || everyone ? ' is-set' : ''}`}
+            className={`cm-type${tag ? ' is-set' : ''}${everyone ? ' is-everyone' : ''}`}
             aria-haspopup="menu"
             aria-expanded={menu}
             onClick={() => setMenu((m) => !m)}
@@ -285,8 +299,18 @@ export function CommentComposer({
                 </button>
               ))}
               {canEveryone && (
-                <button type="button" role="menuitemcheckbox" aria-checked={everyone} className="cm-typemenu-sep" onClick={() => { setEveryone((v) => !v); setMenu(false) }}>
-                  <Megaphone size={14} aria-hidden="true" /> @everyone {everyone ? '(on)' : '(off)'}
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={everyone}
+                  className="cm-typemenu-sep cm-switchrow"
+                  onClick={() => setEveryone((v) => !v)}
+                >
+                  <span className="cm-switchtext">
+                    <span><Megaphone size={14} aria-hidden="true" /> @everyone</span>
+                    <small>{everyone ? 'Everyone will be notified' : 'Notify everyone'}</small>
+                  </span>
+                  <span className={`cm-switch${everyone ? ' on' : ''}`} aria-hidden="true" />
                 </button>
               )}
             </div>
