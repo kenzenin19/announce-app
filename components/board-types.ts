@@ -12,6 +12,7 @@ export type BoardItem = {
   platform: string | null
   author: string | null
   authorAvatar: AvatarUser | null
+  commentCount: number
   doAt: string | null
   done: boolean
   doneAt: string | null

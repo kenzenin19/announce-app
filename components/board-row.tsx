@@ -3,7 +3,7 @@
 import { Avatar } from '@/components/avatar'
 import Link from 'next/link'
 import { useId, useState } from 'react'
-import { Maximize2, Minimize2, Pencil } from 'lucide-react'
+import { MessageCircle, Maximize2, Minimize2, Pencil } from 'lucide-react'
 import { AnnTags } from '@/components/ann-tags'
 import { DoneToggle } from '@/components/done-toggle'
 import { DueBadge } from '@/components/due-badge'
@@ -53,6 +53,11 @@ export function BoardRow({ a }: { a: BoardItem }) {
             )}
             <h2 className="row-title">{a.title}</h2>
             {a.body && <p className="row-body">{a.body}</p>}
+            {a.commentCount > 0 && (
+              <p className="row-comments" aria-label={`${a.commentCount} comment${a.commentCount === 1 ? '' : 's'}`}>
+                <MessageCircle size={13} strokeWidth={1.75} aria-hidden="true" /> {a.commentCount}
+              </p>
+            )}
             {overdue && (
               <p className="overdue-note desk-only">Mark done if already done.</p>
             )}

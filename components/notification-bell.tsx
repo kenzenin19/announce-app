@@ -9,6 +9,7 @@ import { formatShort } from '@/lib/format'
 type Notif = {
   id: string
   announcement_id: string | null
+  comment_id: string | null
   message: string
   read: boolean
   created_at: string
@@ -24,7 +25,7 @@ export function NotificationBell() {
   const load = useCallback(async () => {
     const { data } = await supabase
       .from('notifications')
-      .select('id, announcement_id, message, read, created_at')
+      .select('id, announcement_id, comment_id, message, read, created_at')
       .order('created_at', { ascending: false })
       .limit(20)
     if (data) setItems(data as Notif[])
@@ -105,7 +106,9 @@ export function NotificationBell() {
   async function openNotif(n: Notif) {
     setOpen(false)
     if (!n.read) markRead(n.id)
-    if (n.announcement_id) router.push(`/announcements/${n.announcement_id}`)
+    if (n.announcement_id) {
+      router.push(`/announcements/${n.announcement_id}${n.comment_id ? `#c-${n.comment_id}` : ''}`)
+    }
   }
 
   return (
