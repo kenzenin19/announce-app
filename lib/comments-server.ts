@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { avatarUserFrom } from '@/lib/avatars'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { COMMENT_CONFIG, type CommentTag, type FileKind } from '@/lib/comments-config'
 import type { CommentView, LikerView, PersonView } from '@/lib/comments'
 
@@ -59,8 +60,10 @@ export async function loadComments(
   const paths = list.flatMap((c) => (c.comment_files ?? []).map((f) => f.path))
   const urlByPath = new Map<string, string>()
   if (paths.length > 0) {
-    const { data: signed } = await supabase.storage
-      .from(COMMENT_BUCKET)
+    // The comments above were already filtered by the person's own access, so the links are made
+    // with the server key (no dependence on Storage read rules).
+    const { data: signed } = await createAdminClient()
+      .storage.from(COMMENT_BUCKET)
       .createSignedUrls(paths, 60 * 60)
     for (const s of signed ?? []) {
       if (s.path && s.signedUrl) urlByPath.set(s.path, s.signedUrl)
