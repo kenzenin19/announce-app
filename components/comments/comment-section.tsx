@@ -27,6 +27,8 @@ export function CommentSection({
 }) {
   const [open, setOpen] = useState(false)
   const [filter, setFilter] = useState<Filter>('all')
+  // The part of the screen that is really visible (shrinks when the keyboard opens)
+  const [vv, setVv] = useState<{ top: number; height: number } | null>(null)
 
   // Opened from a notification (#c-<id>): open the sheet and jump to that comment
   useEffect(() => {
@@ -55,10 +57,18 @@ export function CommentSection({
     if (!open) return
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    const v = window.visualViewport
+    const measure = () => v && setVv({ top: v.offsetTop, height: v.height })
+    const first = requestAnimationFrame(measure)
+    v?.addEventListener('resize', measure)
+    v?.addEventListener('scroll', measure)
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
     document.addEventListener('keydown', onKey)
     return () => {
       document.body.style.overflow = prev
+      cancelAnimationFrame(first)
+      v?.removeEventListener('resize', measure)
+      v?.removeEventListener('scroll', measure)
       document.removeEventListener('keydown', onKey)
     }
   }, [open])
@@ -81,7 +91,11 @@ export function CommentSection({
       </button>
 
       {open && (
-        <div className="cm-sheet-back" onClick={() => setOpen(false)}>
+        <div
+          className="cm-sheet-back"
+          style={vv ? { top: vv.top, height: vv.height, bottom: 'auto' } : undefined}
+          onClick={() => setOpen(false)}
+        >
           <section
             className="cm-sheet"
             role="dialog"

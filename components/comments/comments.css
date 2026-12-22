@@ -126,3 +126,21 @@
 .cm-scroll { flex: 1; overflow-y: auto; padding: 8px 16px; overscroll-behavior: contain; }
 .cm-sheet .cm-composer { position: relative; bottom: auto; margin: 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); flex: none; }
 .cm-sheet .cm-suggest { left: 16px; right: 16px; }
+
+/* v3: sheet follows the keyboard; one slim comment bar */
+.cm-sheet { height: calc(100% - 16px); max-height: 100%; }
+@media (min-width: 640px) { .cm-sheet { height: min(720px, 90%); } }
+.cm-sheet .cm-composer { padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); gap: 6px; }
+.cm-sheet .cm-row { align-items: center; gap: 6px; }
+.cm-me { margin: 0; }
+.cm-typewrap { position: relative; flex: none; }
+.cm-type { display: inline-flex; align-items: center; gap: 3px; height: 34px; padding: 0 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 12px; cursor: pointer; white-space: nowrap; }
+.cm-type.is-set { border-color: var(--accent); color: var(--accent); font-weight: 600; background: var(--accent-tint); }
+.cm-typemenu { position: absolute; left: 0; bottom: 42px; z-index: 5; min-width: 170px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: 4px; display: flex; flex-direction: column; }
+.cm-typemenu button { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 12px 0 28px; border: 0; background: none; border-radius: 8px; font: inherit; font-size: 14px; color: var(--text); cursor: pointer; text-align: left; position: relative; }
+.cm-typemenu button svg:first-child { position: absolute; left: 9px; }
+.cm-typemenu button[aria-checked='true'] { font-weight: 600; background: var(--accent-tint); }
+.cm-typemenu-sep { margin-top: 4px; border-top: 1px solid var(--rule) !important; border-radius: 0 0 8px 8px !important; }
+.cm-sheet .cm-box textarea { border-radius: 20px; padding: 8px 40px 8px 14px; background: var(--raised); min-height: 36px; }
+.cm-send { width: 36px; height: 36px; }
+.cm-msg { padding: 0 4px; }

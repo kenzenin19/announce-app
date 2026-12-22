@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { Paperclip, Send, X, FileText, Megaphone } from 'lucide-react'
+import { Paperclip, Send, X, FileText, Megaphone, ChevronDown, Check } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { Avatar } from '@/components/avatar'
 import {
@@ -40,6 +40,7 @@ export function CommentComposer({
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [query, setQuery] = useState<string | null>(null)
+  const [menu, setMenu] = useState(false)
   const [, startTransition] = useTransition()
   const areaRef = useRef<HTMLTextAreaElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -224,35 +225,46 @@ export function CommentComposer({
         </ul>
       )}
 
-      <div className="cm-options">
-        <div className="cm-chips" role="group" aria-label="Comment type">
-          <button type="button" className="cm-chip" aria-pressed={tag === null} onClick={() => setTag(null)}>
-            Comment
-          </button>
-          {COMMENT_TAGS.map((t) => (
-            <button key={t.id} type="button" className={`cm-chip cm-chip-${t.id}`} aria-pressed={tag === t.id} onClick={() => setTag(t.id)}>
-              {t.label}
-            </button>
-          ))}
-        </div>
-        {canEveryone && (
-          <button type="button" className="cm-chip cm-chip-everyone" aria-pressed={everyone} onClick={() => setEveryone((v) => !v)}>
-            <Megaphone size={13} aria-hidden="true" />
-            @everyone
-          </button>
-        )}
-      </div>
-
       <div className="cm-row">
-        <Avatar user={me} size={32} border={false} className="cm-me" />
+        <Avatar user={me} size={30} border={false} className="cm-me" />
+        <div className="cm-typewrap">
+          <button
+            type="button"
+            className={`cm-type${tag || everyone ? ' is-set' : ''}`}
+            aria-haspopup="menu"
+            aria-expanded={menu}
+            onClick={() => setMenu((m) => !m)}
+          >
+            {everyone ? '@everyone' : (COMMENT_TAGS.find((t) => t.id === tag)?.label ?? 'Comment')}
+            <ChevronDown size={13} aria-hidden="true" />
+          </button>
+          {menu && (
+            <div className="cm-typemenu" role="menu">
+              <button type="button" role="menuitemradio" aria-checked={tag === null} onClick={() => { setTag(null); setMenu(false) }}>
+                {tag === null && <Check size={14} aria-hidden="true" />} Comment
+              </button>
+              {COMMENT_TAGS.map((t) => (
+                <button key={t.id} type="button" role="menuitemradio" aria-checked={tag === t.id} onClick={() => { setTag(t.id); setMenu(false) }}>
+                  {tag === t.id && <Check size={14} aria-hidden="true" />} {t.label}
+                </button>
+              ))}
+              {canEveryone && (
+                <button type="button" role="menuitemcheckbox" aria-checked={everyone} className="cm-typemenu-sep" onClick={() => { setEveryone((v) => !v); setMenu(false) }}>
+                  <Megaphone size={14} aria-hidden="true" /> @everyone {everyone ? '(on)' : '(off)'}
+                </button>
+              )}
+            </div>
+          )}
+        </div>
         <div className="cm-box">
           <textarea
             ref={areaRef}
             value={text}
             rows={1}
             maxLength={COMMENT_CONFIG.maxLength}
-            placeholder={everyone ? 'Write to everyone…' : 'Add a comment… (type @ to mention)'}
+            placeholder={everyone ? 'Write to everyone…' : 'Write a comment…'}
             onChange={onChange}
+            onFocus={() => setMenu(false)}
             onBlur={() => setTimeout(() => setQuery(null), 150)}
             aria-label="Comment"
           />
@@ -261,7 +273,7 @@ export function CommentComposer({
           </button>
           <input ref={fileRef} type="file" accept={FILE_ACCEPT} multiple hidden onChange={onFiles} />
         </div>
-        <button type="button" className="cm-send" onClick={submit} disabled={!canSend} aria-label="Post comment">
+        <button type="button" className="cm-send" onClick={submit} disabled={!canSend} aria-label="Post comment" onMouseDown={(e) => e.preventDefault()}>
           <Send size={18} aria-hidden="true" />
         </button>
       </div>
