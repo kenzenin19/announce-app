@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, MessageCircle, Pencil } from 'lucide-react'
+import { ArrowLeft, CalendarPlus } from 'lucide-react'
 import { Shell } from '@/components/app-shell'
 import { AnnTags } from '@/components/ann-tags'
 import { DoneToggle } from '@/components/done-toggle'
@@ -15,7 +15,7 @@ import { CommentSection } from '@/components/comments/comment-section'
 import '@/components/comments/comments.css'
 import { deleteAnnouncement } from '../actions'
 import { DeleteButton } from './delete-button'
-import { DoDateForm } from './do-date-form'
+import { PostMenu } from './post-menu'
 
 export default async function AnnouncementPage({
   params,
@@ -26,7 +26,7 @@ export default async function AnnouncementPage({
   const { supabase, user, role, avatar } = await getCurrentUser()
   const isStaff = role === 'admin' || role === 'mod'
 
-  const [{ data: a }, { data: mine }, { data: doneRow }, { comments, people }] =
+  const [{ data: a }, { data: doneRow }, { comments, people }] =
     await Promise.all([
       supabase
         .from('announcements')
@@ -34,12 +34,6 @@ export default async function AnnouncementPage({
           'id, title, body, due_at, created_at, updated_at, created_by, subject, kind, platform, profiles!announcements_created_by_fkey(name, avatar_key, avatar_url, border_key)'
         )
         .eq('id', id)
-        .maybeSingle(),
-      supabase
-        .from('do_dates')
-        .select('do_at')
-        .eq('announcement_id', id)
-        .eq('user_id', user.id)
         .maybeSingle(),
       supabase
         .from('completions')
@@ -60,7 +54,6 @@ export default async function AnnouncementPage({
   const canEveryone = isStaff || a.created_by === user.id
   const author = authorName(a.profiles)
   const authorAvatar = avatarUserFrom(a.profiles)
-  const liveCount = comments.filter((c) => !c.deletedAt).length
 
   return (
     <Shell>
@@ -80,14 +73,15 @@ export default async function AnnouncementPage({
               {a.updated_at ? ` · edited ${formatDateTime(a.updated_at)}` : ''}
             </small>
           </div>
-          <div className="titlerow-actions" style={{ marginLeft: 'auto' }}>
-            {canEdit && (
-              <Link href={`/announcements/${a.id}/edit`} className="btn btn-secondary btn-sm">
-                <Pencil size={14} strokeWidth={1.75} aria-hidden="true" />
-                Edit
-              </Link>
-            )}
-          </div>
+          {canEdit && (
+            <div style={{ marginLeft: 'auto' }}>
+              <PostMenu
+                editHref={`/announcements/${a.id}/edit`}
+                title={a.title}
+                deleteAction={deleteAnnouncement.bind(null, a.id)}
+              />
+            </div>
+          )}
         </header>
 
         <div style={{ marginTop: 12 }}>
@@ -98,38 +92,29 @@ export default async function AnnouncementPage({
 
         <div className="ig-meta">
           <DueBadge dueAt={a.due_at} />
+        </div>
+        <div className="ig-meta">
           <DoneToggle
             announcementId={a.id}
             initialDone={Boolean(doneRow)}
             title={a.title}
             variant="detail"
           />
+          <Link href={`/my-tasks?plan=${a.id}`} className="btn btn-secondary">
+            <CalendarPlus size={16} strokeWidth={1.75} aria-hidden="true" />
+            Set do date
+          </Link>
         </div>
 
-        <div className="ig-inner">
-          <DoDateForm
-            announcementId={a.id}
-            initialDoAt={mine?.do_at ?? null}
-            dueAt={a.due_at}
-          />
-        </div>
-
-        <div className="ig-bar">
-          <span>
-            <MessageCircle size={18} strokeWidth={1.75} aria-hidden="true" />
-            {liveCount} comment{liveCount === 1 ? '' : 's'}
-          </span>
-        </div>
+        <CommentSection
+          announcementId={a.id}
+          comments={comments}
+          people={people}
+          me={{ id: user.id, ...avatar }}
+          isStaff={isStaff}
+          canEveryone={canEveryone}
+        />
       </article>
-
-      <CommentSection
-        announcementId={a.id}
-        comments={comments}
-        people={people}
-        me={{ id: user.id, ...avatar }}
-        isStaff={isStaff}
-        canEveryone={canEveryone}
-      />
 
       {canDelete && (
         <div className="danger-zone">
