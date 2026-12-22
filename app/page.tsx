@@ -93,6 +93,14 @@ export default async function Home({
     isShown(hidden, a.subject as string | null)
   )
 
+  const { data: countRows } = await supabase.rpc('comment_counts')
+  const countMap = new Map<string, number>(
+    ((countRows ?? []) as { announcement_id: string; n: number | string }[]).map((r) => [
+      r.announcement_id,
+      Number(r.n),
+    ])
+  )
+
   const items: BoardItem[] = shownAnnouncements.map((a) => ({
     id: a.id as string,
     title: a.title as string,
@@ -105,6 +113,7 @@ export default async function Home({
     platform: (a.platform as string | null) ?? null,
     author: authorName(a.profiles),
     authorAvatar: avatarUserFrom(a.profiles),
+    commentCount: countMap.get(a.id as string) ?? 0,
     doAt: doMap.get(a.id as string) ?? null,
     done: doneSet.has(a.id as string),
     doneAt: doneAtMap.get(a.id as string) ?? null,
