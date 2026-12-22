@@ -207,7 +207,7 @@ export function CommentItem({
             )}
           </div>
         )}
-        {c.filesRemoved && c.files.length === 0 && (
+        {c.filesRemoved && c.files.length === 0 && !deleted && (
           <p className="cm-note">Files removed after {COMMENT_CONFIG.filesKeepDays} days.</p>
         )}
 

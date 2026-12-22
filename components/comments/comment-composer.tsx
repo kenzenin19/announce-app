@@ -14,7 +14,7 @@ import {
   type CommentTag,
 } from '@/lib/comments-config'
 import type { PersonView } from '@/lib/comments'
-import { deleteComment, finishUploads, postComment } from '@/app/announcements/[id]/comment-actions'
+import { discardComment, finishUploads, postComment } from '@/app/announcements/[id]/comment-actions'
 import { findMentions } from './mentions'
 import { shrinkImage } from './shrink-image'
 
@@ -153,6 +153,7 @@ export function CommentComposer({
     if (tickets.length > 0) {
       const done: { path: string; name: string }[] = []
       let failed = false
+      let failMsg = ''
       for (let i = 0; i < tickets.length; i++) {
         setBusy(`Uploading ${i + 1} of ${tickets.length}…`)
         const t = tickets[i]
@@ -161,16 +162,20 @@ export function CommentComposer({
           .uploadToSignedUrl(t.path, t.token, files[i], { contentType: t.mime })
         if (error) {
           failed = true
+          failMsg = error.message
           break
         }
         done.push({ path: t.path, name: t.name })
       }
       const fin = failed ? { error: 'upload' } : await finishUploads(announcementId, res.commentId, done)
+      if (!failed && fin.error) failMsg = fin.error
       if (failed || fin.error) {
         // Do not leave a half-posted comment behind
-        await deleteComment(announcementId, res.commentId)
+        await discardComment(announcementId, res.commentId)
         setBusy(null)
-        setError('The upload did not finish, so nothing was posted. Please try again.')
+        setError(
+          `The upload did not finish, so nothing was posted. ${failMsg ? `(${failMsg}) ` : ''}Please try again.`
+        )
         startTransition(() => router.refresh())
         return
       }
