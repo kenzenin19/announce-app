@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { loadOptions } from '@/lib/options-server'
 
 type ActionState = { error?: string } | undefined
@@ -111,8 +112,28 @@ export async function updateAnnouncement(
 export async function deleteAnnouncement(id: string) {
   const supabase = await createClient()
 
+  // Remember the comment files first: once the announcement is gone, so are the rows that list them.
+  const { data: comments } = await supabase.from('comments').select('id').eq('announcement_id', id)
+  const ids = (comments ?? []).map((c) => c.id as string)
+  let paths: string[] = []
+  if (ids.length > 0) {
+    const { data: files } = await createAdminClient()
+      .from('comment_files')
+      .select('path')
+      .in('comment_id', ids)
+    paths = (files ?? []).map((f) => f.path as string)
+  }
+
   const { error } = await supabase.from('announcements').delete().eq('id', id)
   if (error) throw new Error(error.message)
+
+  if (paths.length > 0) {
+    try {
+      await createAdminClient().storage.from('comment-files').remove(paths)
+    } catch {
+      // the weekly sweep removes anything left behind
+    }
+  }
 
   revalidatePath('/')
   redirect('/')
