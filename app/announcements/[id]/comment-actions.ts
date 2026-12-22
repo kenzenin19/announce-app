@@ -77,17 +77,20 @@ export async function postComment(input: {
   if (error) return { error: error.message }
   const commentId = id as string
 
+  // The comment was just created by this person (checked by the database above), so the upload
+  // tickets are made with the server key: they do not depend on any Storage policy.
+  const admin = createAdminClient()
   const tickets: UploadTicket[] = []
   for (const f of checked) {
     const ext = extOf(f.name) || 'bin'
     const path = `${commentId}/${randomUUID()}.${ext}`
-    const { data, error: upErr } = await supabase.storage
+    const { data, error: upErr } = await admin.storage
       .from(COMMENT_BUCKET)
       .createSignedUploadUrl(path)
     if (upErr || !data) {
-      await supabase.rpc('delete_comment', { p_comment: commentId })
+      await admin.from('comments').delete().eq('id', commentId)
       refresh(input.announcementId)
-      return { error: 'Could not prepare the upload. Please try again.' }
+      return { error: `Could not prepare the upload: ${upErr?.message ?? 'unknown error'}` }
     }
     tickets.push({ path, token: data.token, name: f.name, mime: f.mime, size: f.size })
   }
@@ -274,6 +277,31 @@ export async function keepCommentFiles(
     p_keep: keep,
   })
   if (error) return { error: error.message }
+  refresh(announcementId)
+  return {}
+}
+
+// A post whose files did not upload is thrown away completely (nothing half-posted is left behind).
+export async function discardComment(announcementId: string, commentId: string): Promise<Result> {
+  const { supabase, user } = await me()
+  if (!user) return { error: 'You are signed out. Please log in again.' }
+
+  const { data: mine } = await supabase
+    .from('comments')
+    .select('id, user_id, created_at')
+    .eq('id', commentId)
+    .maybeSingle()
+  if (!mine || mine.user_id !== user.id) return { error: 'That comment is not yours.' }
+  // Only brand-new comments can be discarded this way
+  if (Date.now() - new Date(mine.created_at as string).getTime() > 10 * 60 * 1000) {
+    return { error: 'Too late to discard. Delete it instead.' }
+  }
+
+  const admin = createAdminClient()
+  const { data: objs } = await admin.storage.from(COMMENT_BUCKET).list(commentId, { limit: 20 })
+  const paths = (objs ?? []).map((o) => `${commentId}/${o.name}`)
+  if (paths.length > 0) await admin.storage.from(COMMENT_BUCKET).remove(paths)
+  await admin.from('comments').delete().eq('id', commentId)
   refresh(announcementId)
   return {}
 }
