@@ -20,6 +20,8 @@ const ACTIONS: Record<string, string> = {
   settings: 'Changed settings',
   options: 'Changed courses/types',
   avatar_reset: 'Removed photo',
+  comment_deleted: 'Deleted a comment',
+  cleanup: 'Cleaned up files',
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
