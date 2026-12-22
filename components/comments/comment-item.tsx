@@ -25,12 +25,16 @@ export function CommentItem({
   people,
   me,
   isStaff,
+  isReply = false,
+  onReply,
 }: {
   c: CommentView
   announcementId: string
   people: PersonView[]
   me: PersonView
   isStaff: boolean
+  isReply?: boolean
+  onReply?: (c: CommentView) => void
 }) {
   const router = useRouter()
   const [, startTransition] = useTransition()
@@ -134,8 +138,8 @@ export function CommentItem({
   const tagLabel = COMMENT_TAGS.find((t) => t.id === c.tag)?.label
 
   return (
-    <li id={`c-${c.id}`} className={`cm-item${deleted ? ' cm-deleted' : ''}`}>
-      <Avatar user={c.author} size={32} border={false} className="cm-av" />
+    <li id={`c-${c.id}`} className={`cm-item${isReply ? ' cm-reply' : ''}${deleted ? ' cm-deleted' : ''}`}>
+      <Avatar user={c.author} size={isReply ? 24 : 32} border={false} className="cm-av" />
       <div className="cm-main">
         <div className="cm-head">
           <span className="cm-name">{c.author.name}</span>
@@ -157,12 +161,14 @@ export function CommentItem({
         {editing ? (
           <div className="cm-edit">
             <textarea value={draft} maxLength={COMMENT_CONFIG.maxLength} rows={3} onChange={(e) => setDraft(e.target.value)} aria-label="Edit comment" />
+            {!isReply && (
             <div className="cm-chips">
               <button type="button" className="cm-chip" aria-pressed={draftTag === null} onClick={() => setDraftTag(null)}>Comment</button>
               {COMMENT_TAGS.map((t) => (
                 <button key={t.id} type="button" className={`cm-chip cm-chip-${t.id}`} aria-pressed={draftTag === t.id} onClick={() => setDraftTag(t.id)}>{t.label}</button>
               ))}
             </div>
+            )}
             {c.files.length > 0 && (
               <ul className="cm-edit-files">
                 {c.files.map((f) => (
@@ -241,6 +247,11 @@ export function CommentItem({
                   ))}
                 </span>
                 <span>{count}</span>
+              </button>
+            )}
+            {onReply && (
+              <button type="button" className="cm-replybtn" onClick={() => onReply(c)}>
+                Reply
               </button>
             )}
             <span className="cm-spacer" />

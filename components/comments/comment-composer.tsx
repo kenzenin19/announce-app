@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useRef, useState, useTransition } from 'react'
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Paperclip, Send, X, FileText, Megaphone, ChevronDown, Check } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -25,11 +25,15 @@ export function CommentComposer({
   people,
   me,
   canEveryone,
+  replyTo,
+  onCancelReply,
 }: {
   announcementId: string
   people: PersonView[]
   me: PersonView
   canEveryone: boolean
+  replyTo: { id: string; name: string } | null
+  onCancelReply: () => void
 }) {
   const router = useRouter()
   const supabase = useMemo(() => createClient(), [])
@@ -44,6 +48,19 @@ export function CommentComposer({
   const [, startTransition] = useTransition()
   const areaRef = useRef<HTMLTextAreaElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
+
+  // Tapping Reply: put @Name in the box and focus it
+  const replyId = replyTo?.id ?? null
+  const replyName = replyTo?.name ?? null
+  useEffect(() => {
+    if (!replyId || !replyName) return
+    const t = setTimeout(() => {
+      setText((cur) => (cur.trim() === '' ? `@${replyName} ` : cur))
+      const el = areaRef.current
+      el?.focus()
+    }, 50)
+    return () => clearTimeout(t)
+  }, [replyId, replyName])
 
   const matches = useMemo(() => {
     if (query === null) return []
@@ -138,8 +155,9 @@ export function CommentComposer({
     const res = await postComment({
       announcementId,
       body,
-      tag,
-      everyone: canEveryone && everyone,
+      tag: replyTo ? null : tag,
+      everyone: !replyTo && canEveryone && everyone,
+      parentId: replyTo?.id ?? null,
       mentions: findMentions(body, people, me.id).slice(0, COMMENT_CONFIG.maxMentions),
       files: files.map((f) => ({ name: f.name, size: f.size, type: f.type })),
     })
@@ -187,6 +205,7 @@ export function CommentComposer({
     setEveryone(false)
     setPicked([])
     setBusy(null)
+    onCancelReply()
     if (areaRef.current) areaRef.current.style.height = 'auto'
     startTransition(() => router.refresh())
   }
@@ -230,8 +249,20 @@ export function CommentComposer({
         </ul>
       )}
 
+      {replyTo && (
+        <div className="cm-replybar">
+          <span>
+            Replying to <b>{replyTo.name}</b>
+          </span>
+          <button type="button" className="cm-icon-btn" onClick={onCancelReply} aria-label="Cancel reply">
+            <X size={14} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
       <div className="cm-row">
         <Avatar user={me} size={30} border={false} className="cm-me" />
+        {!replyTo && (
         <div className="cm-typewrap">
           <button
             type="button"
@@ -261,13 +292,14 @@ export function CommentComposer({
             </div>
           )}
         </div>
+        )}
         <div className="cm-box">
           <textarea
             ref={areaRef}
             value={text}
             rows={1}
             maxLength={COMMENT_CONFIG.maxLength}
-            placeholder={everyone ? 'Write to everyone…' : 'Write a comment…'}
+            placeholder={replyTo ? `Reply to ${replyTo.name}…` : everyone ? 'Write to everyone…' : 'Write a comment…'}
             onChange={onChange}
             onFocus={() => setMenu(false)}
             onBlur={() => setTimeout(() => setQuery(null), 150)}

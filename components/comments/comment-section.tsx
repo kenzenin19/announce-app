@@ -27,8 +27,10 @@ export function CommentSection({
 }) {
   const [open, setOpen] = useState(false)
   const [filter, setFilter] = useState<Filter>('all')
+  const [replyTo, setReplyTo] = useState<{ id: string; name: string } | null>(null)
+  const [expanded, setExpanded] = useState<Set<string>>(new Set())
   // The part of the screen that is really visible (shrinks when the keyboard opens)
-  const [vv, setVv] = useState<{ top: number; height: number } | null>(null)
+  const [vv, setVv] = useState<{ top: number; height: number; kb: boolean } | null>(null)
 
   // Opened from a notification (#c-<id>): open the sheet and jump to that comment
   useEffect(() => {
@@ -36,6 +38,9 @@ export function CommentSection({
       const m = /^#c-([0-9a-f-]{36})$/i.exec(window.location.hash)
       if (!m) return
       setOpen(true)
+      // a reply: open its thread first
+      const target = comments.find((x) => x.id === m[1])
+      if (target?.parentId) setExpanded((s) => new Set(s).add(target.parentId as string))
       setTimeout(() => {
         const el = document.getElementById(`c-${m[1]}`)
         if (!el) return
@@ -50,6 +55,7 @@ export function CommentSection({
       clearTimeout(t)
       window.removeEventListener('hashchange', go)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Page behind the sheet does not scroll; Escape closes
@@ -58,7 +64,7 @@ export function CommentSection({
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const v = window.visualViewport
-    const measure = () => v && setVv({ top: v.offsetTop, height: v.height })
+    const measure = () => v && setVv({ top: v.offsetTop, height: v.height, kb: v.height < window.innerHeight - 120 })
     const first = requestAnimationFrame(measure)
     v?.addEventListener('resize', measure)
     v?.addEventListener('scroll', measure)
@@ -74,7 +80,12 @@ export function CommentSection({
   }, [open])
 
   const live = comments.filter((c) => !c.deletedAt)
-  const shown = comments.filter((c) => filter === 'all' || c.tag === filter)
+  const tops = comments.filter((c) => !c.parentId && (filter === 'all' || c.tag === filter))
+  const repliesOf = (id: string) => comments.filter((c) => c.parentId === id)
+  const startReply = (c: CommentView) => {
+    setReplyTo({ id: c.id, name: c.author.name })
+    setExpanded((s) => new Set(s).add(c.parentId ?? c.id))
+  }
   const reviewers = live.filter((c) => c.tag === 'reviewer').length
   const sauces = live.filter((c) => c.tag === 'sauce').length
 
@@ -97,7 +108,7 @@ export function CommentSection({
           onClick={() => setOpen(false)}
         >
           <section
-            className="cm-sheet"
+            className={`cm-sheet${vv?.kb ? ' kb' : ''}`}
             role="dialog"
             aria-modal="true"
             aria-label="Comments"
@@ -119,20 +130,49 @@ export function CommentSection({
             )}
 
             <div className="cm-scroll">
-              {shown.length === 0 ? (
+              {tops.length === 0 ? (
                 <p className="hint cm-empty">
                   {comments.length === 0 ? 'No comments yet. Start the conversation.' : 'Nothing here.'}
                 </p>
               ) : (
                 <ul className="cm-list">
-                  {shown.map((c) => (
-                    <CommentItem key={c.id} c={c} announcementId={announcementId} people={people} me={me} isStaff={isStaff} />
-                  ))}
+                  {tops.map((c) => {
+                    const reps = repliesOf(c.id)
+                    const isOpen = expanded.has(c.id)
+                    return (
+                      <li key={c.id} className="cm-thread">
+                        <ul className="cm-nolist">
+                          <CommentItem c={c} announcementId={announcementId} people={people} me={me} isStaff={isStaff} onReply={c.deletedAt ? undefined : startReply} />
+                        </ul>
+                        {reps.length > 0 && !isOpen && (
+                          <button type="button" className="cm-viewrep" onClick={() => setExpanded((s) => new Set(s).add(c.id))}>
+                            ↳ View {reps.length} repl{reps.length === 1 ? 'y' : 'ies'}
+                          </button>
+                        )}
+                        {reps.length > 0 && isOpen && (
+                          <>
+                            <ul className="cm-replies">
+                              {reps.map((r) => (
+                                <CommentItem key={r.id} c={r} isReply announcementId={announcementId} people={people} me={me} isStaff={isStaff} onReply={r.deletedAt ? undefined : startReply} />
+                              ))}
+                            </ul>
+                            <button
+                              type="button"
+                              className="cm-viewrep"
+                              onClick={() => setExpanded((s) => { const n = new Set(s); n.delete(c.id); return n })}
+                            >
+                              Hide replies
+                            </button>
+                          </>
+                        )}
+                      </li>
+                    )
+                  })}
                 </ul>
               )}
             </div>
 
-            <CommentComposer announcementId={announcementId} people={people} me={me} canEveryone={canEveryone} />
+            <CommentComposer announcementId={announcementId} people={people} me={me} canEveryone={canEveryone} replyTo={replyTo} onCancelReply={() => setReplyTo(null)} />
           </section>
         </div>
       )}
