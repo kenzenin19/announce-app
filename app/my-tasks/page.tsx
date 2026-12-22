@@ -5,8 +5,9 @@ import { AnnTags } from '@/components/ann-tags'
 import { DoneToggle } from '@/components/done-toggle'
 import { DueBadge } from '@/components/due-badge'
 import { getCurrentUser } from '@/lib/auth'
-import { dueStatus, firstRow } from '@/lib/format'
+import { firstRow } from '@/lib/format'
 import { getSubjectPrefs, isShown } from '@/lib/subjects'
+import { DoPlanner } from './do-planner'
 
 // My do dates: the tasks I planned to do, in the order I plan to do them.
 const TZ = 'Asia/Manila'
@@ -44,7 +45,12 @@ function timeOf(iso: string) {
   })
 }
 
-export default async function MyDoDatesPage() {
+export default async function MyDoDatesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ plan?: string }>
+}) {
+  const { plan } = await searchParams
   const { supabase, user, avatar } = await getCurrentUser()
   const { hidden } = await getSubjectPrefs()
 
@@ -57,7 +63,10 @@ export default async function MyDoDatesPage() {
         .eq('user_id', user.id)
         .order('do_at', { ascending: true }),
       // Only to count open announcements that have no do date yet
-      supabase.from('announcements').select('id, due_at, subject'),
+      supabase
+        .from('announcements')
+        .select('id, title, due_at, subject, kind, platform')
+        .order('due_at', { ascending: true, nullsFirst: false }),
       supabase.from('completions').select('announcement_id').eq('user_id', user.id),
     ])
 
@@ -90,13 +99,15 @@ export default async function MyDoDatesPage() {
     else days.push({ key: k, items: [i] })
   }
 
-  // Open announcements with no do date yet (not already overdue)
-  const unplannedCount = (allAnn ?? []).filter((a) => {
-    if (!isShown(hidden, a.subject as string | null)) return false
-    if (plannedIds.has(a.id as string) || doneSet.has(a.id as string)) return false
-    const s = dueStatus(a.due_at as string | null)
-    return s !== 'overdue'
-  }).length
+  // Open announcements with no do date yet
+  const unplanned: Ann[] = (allAnn ?? [])
+    .filter(
+      (a) =>
+        isShown(hidden, a.subject as string | null) &&
+        !plannedIds.has(a.id as string) &&
+        !doneSet.has(a.id as string)
+    )
+    .map((a) => a as unknown as Ann)
 
   const sub = error
     ? ''
@@ -124,24 +135,8 @@ export default async function MyDoDatesPage() {
         </p>
       )}
 
-      {!error && unplannedCount > 0 && (
-        <div className="notice">
-          <p className="notice-text">
-            {unplannedCount} open{' '}
-            {unplannedCount === 1 ? 'announcement has' : 'announcements have'} no
-            do date yet.
-          </p>
-          <Link href="/" className="btn btn-secondary btn-sm">
-            See the board
-          </Link>
-        </div>
-      )}
-
-      {!error && open.length === 0 && (
-        <p className="empty">
-          Nothing planned. Open an announcement on the board and set a do date,
-          and it shows up here.
-        </p>
+      {!error && open.length === 0 && unplanned.length === 0 && (
+        <p className="empty">Nothing to plan right now.</p>
       )}
 
       {passed.length > 0 && (
@@ -151,7 +146,7 @@ export default async function MyDoDatesPage() {
           </h2>
           <ul className="panel rows">
             {passed.map((i) => (
-              <DoRow key={i.id} item={i} done={false} />
+              <DoRow key={i.id} item={i} done={false} plan={plan} />
             ))}
           </ul>
         </section>
@@ -164,11 +159,40 @@ export default async function MyDoDatesPage() {
           </h2>
           <ul className="panel rows">
             {d.items.map((i) => (
-              <DoRow key={i.id} item={i} done={false} />
+              <DoRow key={i.id} item={i} done={false} plan={plan} />
             ))}
           </ul>
         </section>
       ))}
+
+      {unplanned.length > 0 && (
+        <section id="unplanned">
+          <h2 className="day-h">
+            Not planned yet <span>{unplanned.length}</span>
+          </h2>
+          <ul className="panel rows">
+            {unplanned.map((a) => (
+              <li key={a.id} className="rowwrap">
+                <Link href={`/announcements/${a.id}`} className="row">
+                  <div style={{ minWidth: 0 }}>
+                    <AnnTags subject={a.subject} kind={a.kind} platform={a.platform} />
+                    <h3 className="row-title">{a.title}</h3>
+                  </div>
+                  <DueBadge dueAt={a.due_at} />
+                </Link>
+                <div className="plan-slot">
+                  <DoPlanner
+                    announcementId={a.id}
+                    dueAt={a.due_at}
+                    doAt={null}
+                    startOpen={plan === a.id}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {doneItems.length > 0 && (
         <details className="donegroup">
@@ -186,7 +210,7 @@ export default async function MyDoDatesPage() {
   )
 }
 
-function DoRow({ item, done }: { item: Item; done: boolean }) {
+function DoRow({ item, done, plan }: { item: Item; done: boolean; plan?: string }) {
   return (
     <li className={`rowwrap ${done ? 'row-done' : ''}`}>
       <Link href={`/announcements/${item.id}`} className="row dorow">
@@ -207,6 +231,16 @@ function DoRow({ item, done }: { item: Item; done: boolean }) {
         title={item.title}
         variant="row"
       />
+      {!done && (
+        <div className="plan-slot">
+          <DoPlanner
+            announcementId={item.id}
+            dueAt={item.due_at}
+            doAt={item.do_at}
+            startOpen={plan === item.id}
+          />
+        </div>
+      )}
     </li>
   )
 }
