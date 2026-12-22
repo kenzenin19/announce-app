@@ -37,7 +37,7 @@ export async function POST(req: Request) {
     const admin = createAdminClient()
     const { data: n, error } = await admin
       .from('notifications')
-      .select('id, user_id, announcement_id, message, kind')
+      .select('id, user_id, announcement_id, comment_id, message, kind')
       .eq('id', id)
       .maybeSingle()
 
@@ -59,7 +59,7 @@ export async function POST(req: Request) {
     // Off: no pushes. Light: only the daily summary and your own do-date reminders.
     // Default: everything except the daily summary.
     if (!enabled) return NextResponse.json({ ok: true, skipped: 'notifications off' })
-    if (mode === 'light' && kind === 'normal') {
+    if (mode === 'light' && (kind === 'normal' || kind === 'comment')) {
       return NextResponse.json({ ok: true, skipped: 'light mode' })
     }
     if (mode === 'default' && kind === 'summary') {
@@ -69,7 +69,9 @@ export async function POST(req: Request) {
     const result = await sendPushToUser(n.user_id, {
       title: 'CSB Announcements',
       body: n.message,
-      url: n.announcement_id ? `/announcements/${n.announcement_id}` : '/',
+      url: n.announcement_id
+        ? `/announcements/${n.announcement_id}${n.comment_id ? `#c-${n.comment_id}` : ''}`
+        : '/',
       tag: n.id,
     })
 
