@@ -17,6 +17,7 @@ import {
 } from '@/app/announcements/[id]/comment-actions'
 import { findMentions, splitMentions } from './mentions'
 import { Modal } from './modal'
+import { Lightbox } from './lightbox'
 
 export function CommentItem({
   c,
@@ -43,7 +44,7 @@ export function CommentItem({
   const [recent, setRecent] = useState<LikerView[]>(c.recentLikers)
   const [likers, setLikers] = useState<PersonView[] | null>(null)
   const [history, setHistory] = useState(false)
-  const [lightbox, setLightbox] = useState<string | null>(null)
+  const [lightbox, setLightbox] = useState<number | null>(null)
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(c.body)
   const [draftTag, setDraftTag] = useState<CommentTag | null>(c.tag)
@@ -126,6 +127,9 @@ export function CommentItem({
     refresh()
   }
 
+  const photos = c.files
+    .filter((f) => f.kind === 'image' && f.url)
+    .map((f) => ({ id: f.id, url: f.url as string, name: f.name }))
   const pieces = splitMentions(c.body, c.mentions.map((m) => m.name))
   const tagLabel = COMMENT_TAGS.find((t) => t.id === c.tag)?.label
 
@@ -190,7 +194,7 @@ export function CommentItem({
           <div className="cm-files">
             {c.files.map((f) =>
               !f.url ? null : f.kind === 'image' ? (
-                <button key={f.id} type="button" className="cm-img" onClick={() => setLightbox(f.url)} aria-label={`Open ${f.name}`}>
+                <button key={f.id} type="button" className="cm-img" onClick={() => setLightbox(photos.findIndex((x) => x.id === f.id))} aria-label={`Open ${f.name}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={f.url} alt={f.name} loading="lazy" />
                 </button>
@@ -284,12 +288,8 @@ export function CommentItem({
         </Modal>
       )}
 
-      {lightbox && (
-        <div className="cm-lightbox" onClick={() => setLightbox(null)} role="dialog" aria-modal="true" aria-label="Photo">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={lightbox} alt="" />
-          <button type="button" className="cm-icon-btn cm-lightbox-x" aria-label="Close"><X size={22} aria-hidden="true" /></button>
-        </div>
+      {lightbox !== null && photos.length > 0 && (
+        <Lightbox images={photos} start={Math.max(0, lightbox)} onClose={() => setLightbox(null)} />
       )}
     </li>
   )
